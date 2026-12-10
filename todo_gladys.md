@@ -40,54 +40,29 @@ Details and sources: `data/raw_data/README.md`.
 ## Jans comments
 
 ### Structural comments
-- For many items, you just set the attribute like this (see in biomass.py):
-```python
-return Attribute(
-    "price_import",
-    default_value=expansion_assumptions(self.source_path).biomass_fuel_price(),
-    unit=f"Euro/({self.power_unit}*h)", element=self,
-)
-```
-Which means that the source.md is not created. Ideally you should refer to a dataset or dataset collection entry (which you do here, but you didnt define a `get_price_import(element)` in the dataset entry, which should return  `element.price_import.set_data(...,source=SourceInformation(...))`).
 
-You can compare your implementation with the one in Zen_Europe, to see how it should be done (that way you also create a source.md file in the output folder). See the documentation here: https://zen-europe.readthedocs.io/en/latest/files/developer_guide/extending.html#expose-attributes-through-get-attribute
-
-- The conventions for dataset/ dataset collection definitions are not met. In your case a dataset actually contains multiple sources (see e.g. NamPowerCosts, which is a combination of multiple source `["NamPower", "Bank of Namibia", "ZEN Namibia"]`). Each of them should have their individual dataset. You can read up on the conventions here: https://zen-europe.readthedocs.io/en/latest/files/developer_guide/extending.html#one-source-one-dataset. 
-
-- the elements should not read or transform data (this is done in the dataset/ dataset collections). `anixas_i.py` hardcodes the heat rate and the 21.5 MW net capacity.
-
-- In the raw data: split files that mix sources into individual files (one file - one source and one dataset class).
-
-- You can use dataset collections as you do now when you have combined datasets. A simple example is e.g. import/export prices for HFO, which is a combination of INSEE, NIRP and CPI, exchange rate) 
-
-- CPI and exchange rates ccan go into `raw_data/04-monetary` and `datasets/financial`
-
-- Whereever you make your own assumptions (which is totally fine!) just create one file in the raw_data and a corresponding dataset.
-
-- You can check that each element folder in the final dataset has a sources.md file.
 
 ### Model comments
-- Take into account exiting capacities and planned capacities, but also allow for a "generic" expansion. I.e. you can just build onshore wind, pv, etc. without having to specify a specific project. 
-- If possible, I would suggest to have a higher spatial resolution of namibia (not neighboring countries), e.g. with 2-4 nodes in Namibia itself with respective power transmission between them. This is to capture spatial effects as well - e.g. you can only produce H2 at the coast.
-- You can easily reduce the number of hours the model uses (Zen Europe only uses 5 hours, but I think you can go to 100-1000 hours).
+- Anixas I and new engine have a (too) large variable O&M, excluding fuel
+- NAM_COAST and NAM_WALVIS has super small wind capacity factors (average 8%), this looks too small.
+- For battery systems, I would suggest to split capex into an energy component and a power component.
+- I would reconsider the imports from Zambia, Zimbabwe and SA: Either just allow for electricity imports at NAM_SOUTH and NAM_NORTH (easy fix), or model ZMB, ZWE and ZAF direclty with the respective fleet (this would be more difficult to implement, and might not be in the scope of your thesis). Having both ZMB and ZWE is redundant.
+- As far as I see it, electricity lines cannot be expanded in the future, this should be fixed.
+- The demand increase from constant access to universal access looks super small (1.559 vs. 1.51), is this correct?
 
 ### Scneario comments
 
-- **Modelling electricity access and demand growth:** You currently assume an annual demand growth of 2.7%, which feels to me like a growth without an increase of access to electricity. I would suggest you also calculate (in addition to the current demand growth), the growth that would happen if everyone who does not have electricity today had electricity in 2040. You can essentially calculate the average electricity demand of a person today with electricity access, and scale that then to the total population in 2040. I would still suggest to keep the 2.7% growth as a general growth per capita ontop of the access growth. I suggest to then degine different scenarios: 
-    - 2.7% growth per capita (constant electricity access rate)
-    - 1-2 scenarios in between, e.g. electricity access targets of 80% and 90% or so
-    - 2.7% growth per capita + access growth (everyone has electricity in 2040)
-    - 
-- **Modeling a budget:** I suggest to have the following scenarios (aligning with your MS teams message):
-  - Domestic access priority: For 2030 and 2040: no hydrogen production with 3-4 different electricity access rates (see point above) -> Setting the baseline of how much does it cost to provide electricity access.
-  - Hydrogen production in island mode for export: No interaction with the grid, but hydrogen production is allowed with additional solar/wind capacity. Technically, you do not need to run the full model then, because the H2 production is completly independent of the rest of the energy system. You can either define a H2 demand and calculate the respective cost for H2 or directly define a H2 price.
-  - Hydrogen production with grid connection for export: Domestic access + hydrogen production with grid connection. Again with different access rates. Either with a H2 demand or a H2 price.
-  - Integrated hydrogen system: Hydrogen production with grid connection for export and for domestic use. Again with different access rates. 
-- You can either implicitly then calculate the budget from each scenario or explicitly define a budget that Namibia can spend on its energy system. We can talk about this in more detail - but this is independent from the scenario definitions.
-
-
-### Midterm presentation
-- Next week Thursday in the group meeting.
-- 10 min presentation + Q&A
-- Focus on the model that you build so far and show results for the runs of 2023 (potentially also for 2030 and 2040, if you have them)
-- Then show the scenario definitions that you are planning to run.
+- **Modelling electricity access and demand growth:** I suggest four scenarios to model electricity access and demand growth (you can organize them in a 2x2 matrix):
+  - **Scenario 1:** Constant access to electricity (no new connections) and constant demand per capita
+  - **Scenario 2:** Constant access to electricity (no new connections) and increasing demand per capita
+  - **Scenario 3:** Increasing access to electricity (new connections) and constant demand per capita
+  - **Scenario 4:** Increasing access to electricity (new connections) and increasing demand per capita
+- Also make sure that you increase the demand at the right node (e.g. weighting by population).
+- As far as I see it, the each household added to the grid adds 600 kWh. I would suggest to increase this value to todays average per capita.
+- You can postprocess the cost per additional connection and add it to the total costs
+- 
+- **Hydrogen scenarios**
+  - I suggest to significantly reduce the demand for hydrogen for now. Sorry to the people who are planning to produce that much, but these values are super unrealistic in my opinion. 
+  - Have a scenario with a H2 demand e.g. in the range of 10-25% of electricity demand.
+  - If time permits, we can then check the supply curve of hydrogen in the system (e.g. running the model for different hydrogen export prices without a fixed demand).
+  - Keep the island mode and the grid connected mode.
