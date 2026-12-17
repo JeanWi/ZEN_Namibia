@@ -1,10 +1,11 @@
 from .ecb_statistical_bulletin import ECBDistributionSales, ECBDomesticConsumption
+from .manual_gdp import ManualRealGDPGrowth
 from .insee import INSEEFuelPrices
 from .nampower import NamPowerDemand, NamPowerPrices, NamPowerTrade
 from .manual_large_customers import ManualLargeCustomers
 from .mission_300 import NationalEnergyCompact
 from .namibia_hydrogen_strategy import NamibiaHydrogenStrategy
-from .nampower_import_contracts import NamPowerImportContracts
+from .manual_import_contracts import ManualImportContracts
 from .nirp import NIRPDemandGrowth
 from .pypsa import PyPSA
 from .sapp import SAPPMarketPrices
@@ -18,11 +19,12 @@ __all__ = [
     "NamibiaHydrogenStrategy",
     "NationalEnergyCompact",
     "NamPowerDemand",
-    "NamPowerImportContracts",
+    "ManualImportContracts",
     "NamPowerPrices",
     "NamPowerTrade",
     "NIRPDemandGrowth",
     "PyPSA",
+    "ManualRealGDPGrowth",
     "SAPPMarketPrices",
     "UNWorldPopulationProspects",
 ]

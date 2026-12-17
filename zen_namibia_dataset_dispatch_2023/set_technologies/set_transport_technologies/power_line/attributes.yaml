@@ -50,8 +50,8 @@ transport_loss_factor_linear:
   default_value: 0.0
   unit: 1/km
 capex_per_distance_transport:
-  default_value: 0.0
-  unit: Euro/MW/km
+  default_value: 750.0
+  unit: Euro/(MW*km)
 distance:
   default_value: 0.0
   unit: km

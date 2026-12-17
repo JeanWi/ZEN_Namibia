@@ -63,19 +63,17 @@ class SAPPTransferLimits(Dataset[pd.DataFrame]):
             raise ValueError("interconnectors.csv has a line starting and ending at the same node")
         return data
 
-    def edge_capacities(self) -> pd.Series:
-        """`model_limit_mw` per directed edge in MW, parallel lines summed. SAPP
-        lists one direction per line; the reverse gets the same limit unless listed."""
-        listed = self.data.groupby(["node_from", "node_to"])["model_limit_mw"].sum()
-        capacities = {
-            edge_name(node_from, node_to): limit
-            for (node_from, node_to), limit in listed.items()
-        }
-        for (node_from, node_to), limit in listed.items():
-            capacities.setdefault(edge_name(node_to, node_from), limit)
-        return pd.Series(capacities, name="capacity_mw").rename_axis("edge").sort_index()
+    def node_limits(self, namibian: list[str]) -> pd.Series:
+        """`model_limit_mw` of the lines between a Namibian node and a neighbour, per
+        (Namibian node, utility_from); lines between two neighbours are left out."""
+        return border_limits(self.data, namibian)
 
-    def nodes(self) -> list[str]:
-        """All nodes joined by an interconnector."""
-        return sorted(set(self.data["node_from"]) | set(self.data["node_to"]))
 
+def border_limits(data: pd.DataFrame, namibian: list[str]) -> pd.Series:
+    """`model_limit_mw` per (Namibian node, utility_from) of lines crossing the border."""
+    inside_to = data["node_to"].isin(namibian) & ~data["node_from"].isin(namibian)
+    inside_from = data["node_from"].isin(namibian) & ~data["node_to"].isin(namibian)
+    border = inside_to | inside_from
+    nodes = data["node_to"].where(inside_to, data["node_from"])[border].rename("node")
+    return data.loc[border, "model_limit_mw"].groupby(
+        [nodes, data.loc[border, "utility_from"].rename("line_utility")]).sum()

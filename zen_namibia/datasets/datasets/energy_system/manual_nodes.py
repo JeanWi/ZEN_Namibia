@@ -10,16 +10,18 @@ from zen_creator.datasets.datasets.metadata import AssumptionInformation, Source
 from zen_namibia.utils import capacity_limit_df
 
 EARTH_RADIUS_KM = 6371.0
-ROLES = {"domestic", "hydrogen_export", "sapp_market", "contract"}
+ROLES = {"domestic", "hydrogen_export"}
+TRADE = {"", "sapp_market", "contract"}
 
 
 class ManualNodes(Dataset[pd.DataFrame]):
-    """The model's nodes: four Namibian regions, the off-grid hydrogen sites and the
-    neighbours Namibia trades with.
+    """The model's nodes: four Namibian regions and the coastal hydrogen sites.
 
     Domestic nodes hold demand and plants; hydrogen_export nodes are the
-    off-grid hydrogen sites (no line to the grid); neighbours only import and export. ``profiles_from`` names the node
-    whose wind and solar profiles a node without plants uses. Coordinates (a
+    hydrogen sites. ``trade`` marks where electricity is imported: sapp_market
+    (SAPP price, also exports) and contract (ZESCO, ZPC). ``profiles_from`` names the node
+    whose wind and solar profiles a node without plants uses; ``wind_from`` the ERA5
+    site whose wind a grid region without a representative wind plant uses. Coordinates (a
     main town per region) give line distances only. "NA" is not used as a node
     name: pandas reads it as missing.
     """
@@ -41,7 +43,7 @@ class ManualNodes(Dataset[pd.DataFrame]):
 
     def _set_data(self) -> pd.DataFrame:
         data = pd.read_csv(self.path, keep_default_na=False)
-        required = {"node", "lon", "lat", "role", "profiles_from"}
+        required = {"node", "lon", "lat", "role", "profiles_from", "wind_from", "trade"}
         missing = required.difference(data.columns)
         if missing:
             raise ValueError(f"nodes.csv is missing columns: {', '.join(sorted(missing))}")
@@ -49,8 +51,12 @@ class ManualNodes(Dataset[pd.DataFrame]):
             raise ValueError("nodes.csv needs unique node names without '-'")
         if not set(data["role"]).issubset(ROLES):
             raise ValueError(f"nodes.csv role must be one of {sorted(ROLES)}")
-        if (data["role"] == "sapp_market").sum() != 1 or (data["role"] == "domestic").sum() < 1:
+        if not set(data["trade"]).issubset(TRADE):
+            raise ValueError(f"nodes.csv trade must be one of {sorted(TRADE)}")
+        if (data["trade"] == "sapp_market").sum() != 1 or (data["role"] == "domestic").sum() < 1:
             raise ValueError("nodes.csv needs one sapp_market node and at least one domestic node")
+        if not data.loc[data["trade"] != "", "role"].eq("domestic").all():
+            raise ValueError("nodes.csv trade nodes must be domestic")
         if (data["role"] == "hydrogen_export").sum() < 1:
             raise ValueError("nodes.csv needs at least one hydrogen_export node")
         sources = set(data["profiles_from"]) - {""}
@@ -76,9 +82,17 @@ class ManualNodes(Dataset[pd.DataFrame]):
         rows = self.data.loc[self.data["profiles_from"] != "", "profiles_from"]
         return rows.to_dict()
 
+    def wind_sites(self) -> dict[str, str]:
+        """Grid regions -> ERA5 site whose wind they use (no representative plant)."""
+        return self.data.loc[self.data["wind_from"] != "", "wind_from"].to_dict()
+
     def sapp_market_node(self) -> str:
         """Node where Namibia trades at the SAPP market price (SAPP market and Eskom)."""
-        return str(self.data.index[self.data["role"] == "sapp_market"][0])
+        return str(self.data.index[self.data["trade"] == "sapp_market"][0])
+
+    def contract_nodes(self) -> list[str]:
+        """Nodes where contract imports (ZESCO, ZPC) arrive."""
+        return list(self.data.index[self.data["trade"] == "contract"])
 
     def hydrogen_nodes(self) -> list[str]:
         """The off-grid hydrogen sites (export ports), e.g. Luderitz and Walvis Bay."""
@@ -104,9 +118,8 @@ class ManualNodes(Dataset[pd.DataFrame]):
         return element.set_nodes.set_data(
             df=self.data[["lon", "lat"]],
             source=SourceInformation(
-                description="Four Namibian regions (North, Central, Coast, South), the "
-                            "off-grid hydrogen sites (near Luderitz and at Walvis Bay), and the "
-                            "neighbours Namibia trades with.",
+                description="Four Namibian regions (North, Central, Coast, South) and the "
+                            "coastal hydrogen sites (near Luderitz and at Walvis Bay).",
                 metadata=self.metadata,
             ),
         )
@@ -128,7 +141,7 @@ class ManualNodes(Dataset[pd.DataFrame]):
     ) -> Attribute:
         """Capacity limit of a technology new to Namibia: zero in the reference
         year, unlimited later at the ``where`` nodes (see new_technology_nodes)
-        and ``extra_nodes``, zero at the neighbours."""
+        and ``extra_nodes``, zero elsewhere."""
         name = "capacity_limit_energy" if energy else "capacity_limit"
         nodes = list(dict.fromkeys(self.new_technology_nodes(where) + list(extra_nodes or [])))
         return getattr(element, name).set_data(

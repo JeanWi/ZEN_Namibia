@@ -5,29 +5,31 @@ lifetime
 --------
 
 Step 1
-Assumption: existing_plant_lifetime = 25 year: placeholder lifetime of the existing coal, HFO and hydro plants (Van Eck, Anixas I, Ruacana); irrelevant while they cannot be expanded; to be replaced with plant data
+Assumption: existing_plant_lifetime = 25 year: placeholder lifetime of the existing coal, HFO and hydro plants (Van Eck, Anixas I, Ruacana); with existing_fleet_in_service_until it sets their vintage; to be replaced with plant data
 
 capacity_existing
 -----------------
 
 Step 1
-Installed capacity in 2023 (anixas_i_mw in capacities.csv, 22.5 MW) at NAM_COAST, as one vintage built in 2023.
+Installed capacity in 2023 (anixas_i_mw in capacities.csv, 22.5 MW) at NAM_COAST, in service until 2050 (vintage 2023).
 
 **Citations**
 
 - **nampower_capacities**: NamPower (2025). NamPower annual reports and statistics 2019-2025. NamPower Integrated Annual Reports.. Note: compiled in the ZEN Namibia baseline workbook
 - **manual_plant_locations**: ZEN Namibia (2026). Location of NamPower's power stations. ZEN Namibia, data/raw_data/01-energy_system/manual_nodes/plant_locations.csv.
+- **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.
 
 capacity_limit
 --------------
 
 Step 1
-Installed capacity in every year (not expandable); zero at other nodes.
+Installed capacity until 2050 (not expandable, not rebuilt); zero at other nodes.
 
 **Citations**
 
 - **nampower_capacities**: NamPower (2025). NamPower annual reports and statistics 2019-2025. NamPower Integrated Annual Reports.. Note: compiled in the ZEN Namibia baseline workbook
 - **manual_plant_locations**: ZEN Namibia (2026). Location of NamPower's power stations. ZEN Namibia, data/raw_data/01-energy_system/manual_nodes/plant_locations.csv.
+- **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.
 
 max_load
 --------
@@ -44,7 +46,7 @@ opex_specific_variable
 ----------------------
 
 Step 1
-NIRP 2022 variable O&M of Anixas (N$/kWh, 2020-2021 data, excl. fuel), CPI-scaled to 2023; 2023 Bank of Namibia N$/EUR rate.
+NIRP 2022 variable O&M of Anixas (N$/kWh, 2020-2021 data) less the NIRP's 2020 fuel cost (N$1.39/kWh), CPI-scaled to 2023; 2023 Bank of Namibia N$/EUR rate.
 
 **Citations**
 

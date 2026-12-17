@@ -18,8 +18,8 @@ from zen_namibia.datasets.datasets.energy_system.manual_nodes import ManualNodes
 
 
 class Battery(StorageTechnology):
-    """Lithium-ion batteries like the Omburu BESS (51 MW / 51 MWh, 2026): one-hour
-    duration, all cost on storage energy."""
+    """Lithium-ion batteries like the Omburu BESS (51 MW / 51 MWh, 2026): 1-8 h
+    duration, cost split into power and energy."""
 
     name: str = "battery"
 
@@ -44,7 +44,8 @@ class Battery(StorageTechnology):
         return NamPowerCommittedProjects(self.source_path).get_energy_to_power_ratio(self, "min")
 
     def _set_energy_to_power_ratio_max(self) -> Attribute:
-        return NamPowerCommittedProjects(self.source_path).get_energy_to_power_ratio(self, "max")
+        return ZENNamibiaAssumptions(self.source_path).get_attribute(
+            self, "energy_to_power_ratio_max", "battery_max_duration", unit="h")
 
     def _set_capacity_limit(self) -> Attribute:
         """At the grid regions and at the hydrogen sites."""
@@ -61,9 +62,16 @@ class Battery(StorageTechnology):
         return NamPowerCommittedProjects(self.source_path).get_capacity_lower_limit(
             self, energy=True)
 
+    def _set_capex_specific_storage(self) -> Attribute:
+        """Power part (53.5%) of Omburu BESS's N$500 m for 51 MW / 51 MWh."""
+        return TechnologyCosts(self.source_path).get_capex_specific_storage(self)
+
     def _set_capex_specific_storage_energy(self) -> Attribute:
-        """Omburu BESS N$500 m / 51 MWh, all on storage energy."""
+        """Energy part (46.5%) of Omburu BESS's N$500 m."""
         return TechnologyCosts(self.source_path).get_capex_specific_storage_energy(self)
+
+    def _set_opex_specific_fixed(self) -> Attribute:
+        return TechnologyCosts(self.source_path).get_opex_specific_fixed(self)
 
     def _set_opex_specific_fixed_energy(self) -> Attribute:
         return TechnologyCosts(self.source_path).get_opex_specific_fixed_energy(self)

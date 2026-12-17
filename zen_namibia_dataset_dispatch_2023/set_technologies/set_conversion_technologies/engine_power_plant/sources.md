@@ -31,7 +31,7 @@ opex_specific_variable
 ----------------------
 
 Step 1
-NIRP 2022 variable O&M of Anixas (N$/kWh, 2020-2021 data, excl. fuel), CPI-scaled to 2023; 2023 Bank of Namibia N$/EUR rate.
+NIRP 2022 variable O&M of Anixas (N$/kWh, 2020-2021 data) less the NIRP's 2020 fuel cost (N$1.39/kWh), CPI-scaled to 2023; 2023 Bank of Namibia N$/EUR rate.
 
 **Citations**
 

@@ -7,13 +7,13 @@ if TYPE_CHECKING:
 
 from zen_creator import Attribute, ConversionTechnology
 
+from zen_namibia.datasets.dataset_collections.hydrogen_demand import HydrogenDemand
 from zen_namibia.datasets.dataset_collections.technology_costs import TechnologyCosts
 from zen_namibia.datasets.datasets.technology.nampower_otjikoto import NamPowerOtjikoto
 from zen_namibia.datasets.datasets.technology.nampower_projects import (
     NamPowerCommittedProjects,
     NamPowerProjectCosts,
 )
-from zen_namibia.datasets.datasets.energy_system.manual_nodes import ManualNodes
 
 
 class BiomassPowerPlant(ConversionTechnology):
@@ -41,7 +41,7 @@ class BiomassPowerPlant(ConversionTechnology):
         return NamPowerOtjikoto(self.source_path).get_conversion_factor(self)
 
     def _set_capacity_limit(self) -> Attribute:
-        return ManualNodes(self.source_path).get_new_technology_capacity_limit(self)
+        return HydrogenDemand(self.source_path).get_biomass_capacity_limit(self)
 
     def _set_capacity_lower_limit(self) -> Attribute:
         return NamPowerCommittedProjects(self.source_path).get_capacity_lower_limit(self)

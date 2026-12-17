@@ -11,8 +11,8 @@ from zen_namibia.datasets.dataset_collections.hydrogen_demand import HydrogenDem
 
 
 class Hydrogen(Carrier):
-    """Green hydrogen (MW, lower heating value): flat demand of the hydrogen
-    strategy targets at the off-grid sites; not importable."""
+    """Green hydrogen (MW, LHV) at the coastal sites: a flat demand, or (export
+    runs) sold at a fixed price; not importable."""
 
     name: str = "hydrogen"
 
@@ -21,3 +21,12 @@ class Hydrogen(Carrier):
 
     def _set_demand(self) -> Attribute:
         return HydrogenDemand(self.source_path).get_demand(self)
+
+    def _set_availability_export(self) -> Attribute:
+        return HydrogenDemand(self.source_path).get_availability_export(self)
+
+    def _set_availability_export_yearly(self) -> Attribute:
+        return HydrogenDemand(self.source_path).get_availability_export_yearly(self)
+
+    def _set_price_export(self) -> Attribute:
+        return HydrogenDemand(self.source_path).get_price_export(self)

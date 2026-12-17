@@ -13,20 +13,36 @@ hydrogen_storage_fixed_om_share,0.02,1/year,fixed O&M as a share of capex per ye
 hydrogen_storage_lifetime,30,year,pressure vessel lifetime
 hydrogen_link_lifetime,30,year,"lifetime of the virtual link between the off-grid hydrogen sites (no cost, so irrelevant)"
 hydrogen_link_cost,0.01,EUR/MWh,"negligible cost per MWh on the virtual link between the off-grid hydrogen sites, only to stop the solver from shipping hydrogen in loops (as the power_line wheeling cost)"
-existing_plant_lifetime,25,year,"placeholder lifetime of the existing coal, HFO and hydro plants (Van Eck, Anixas I, Ruacana); irrelevant while they cannot be expanded; to be replaced with plant data"
+existing_plant_lifetime,25,year,"placeholder lifetime of the existing coal, HFO and hydro plants (Van Eck, Anixas I, Ruacana); with existing_fleet_in_service_until it sets their vintage; to be replaced with plant data"
 renewable_plant_lifetime,25,year,placeholder lifetime of photovoltaics and onshore wind; to be replaced with a sourced value
-power_line_lifetime,40,year,placeholder lifetime of the cross-border lines; irrelevant while lines cannot be expanded
 power_line_wheeling_cost,0.01,EUR/MWh,"numerical tie-breaker, not a tariff: without it, flows in both directions or wheeling through Namibia cost nothing and the reported line flows are arbitrary"
 hydro_runoff_window,3,months,"centred rolling mean of monthly rainfall near Ruacana, to represent runoff lag and basin storage; not a hydrologic model"
 hydro_base_flow_share,0.10,1,"year-round base flow added to the runoff index, as a share of mean monthly rainfall: the Kunene carries upstream flow when rainfall at the weather point is zero"
+hydro_rainfall_elasticity,1.0,1,"hydro energy change per rainfall change, applied to the CMIP6 rainfall change after 2023 (assumption)"
 line_capacity_400kv,550,MW,"transfer capacity per 400 kV circuit: surge impedance loading (SIL) of about 550 MW, interpolated from Kundur (1994) Power System Stability and Control, Table 6.1; on the St Clair curve lines of 300-450 km carry about 1.0-1.3 SIL (Dunlop, Gutman and Marchenko 1979, IEEE Trans. PAS-98(2)); NamPower does not publish corridor limits"
 line_capacity_330kv,360,MW,"transfer capacity per 330 kV circuit: SIL of about 360 MW, interpolated from Kundur (1994) Table 6.1 (345 kV: about 420 MW); see line_capacity_400kv"
 line_capacity_220kv,130,MW,"transfer capacity per 220 kV circuit: SIL of about 130 MW, from Kundur (1994) Table 6.1 (230 kV: about 140 MW); see line_capacity_400kv"
 nampower_distribution_central_share,0.5,1,share of NamPower Distribution's end-user sales (ECB Statistical Bulletin 2022) in the Central node; the rest is in the South. The bulletin does not split them by region; NamPower distributes mainly in rural central and southern Namibia
 access_target_2040_low,0.80,1,"scenario access_80pct_by_2040: share of households with electricity access in 2040, linear from 70% in 2030 (Jan's suggestion of 80% and 90% between today's rate and universal access)"
 households_2023,756339,households,"number of households in 2023: Namibia 2023 Population and Housing Census, Namibia Statistics Agency (The Brief, 14 March 2024, https://thebrief.com.na/2024/03/namibian-households-surge-to-756000-occupancy-drops-to-3-8-persons/); grows with the UN WPP population (constant household size)"
-new_connection_kwh_step,120,kWh/year,"electricity use of a newly connected grid household rises by this much each year after connection (120 kWh in its first year), reaching new_connection_kwh_full after five years"
-new_connection_kwh_full,600,kWh/year,"electricity use of a newly connected grid household once settled: 50 kWh a month, the lifeline block for low-capacity prepaid connections in the ECB National Electricity Support Tariff Mechanism (2018); rural studies give 25-100 kWh a month without electric cooking"
+new_connection_ramp_years,5,year,"years for a newly connected grid household to reach the average use of today's grid households (one fifth in its first year)"
 access_target_2040_mid,0.90,1,"scenario access_90pct_by_2040: share of households with electricity access in 2040, linear from 70% in 2030"
 new_connection_grid_share,0.80,1,"share of new household connections on the grid, the rest off-grid (solar): the Geospatial Least-Cost Electrification Plan foresees about 80% grid extension and 20% off-grid for about 432,000 households (The Namibian, 22 January 2025, https://www.namibian.com.na/govt-delays-household-electrification-target-by-10-years/; the plan itself not checked)"
 household_use_growth,0.01,1/year,"annual growth of the electricity use of an existing grid household: ECB use per domestic customer fell 1.4%/yr in 2011-2022 (0.5%/yr in 2011-2019, 02-carrier/ecb/domestic_consumption.csv), as new customers are small users; 1% allows for modest appliance uptake"
+gdp_growth_long_run,0.03,1/year,"real GDP growth after the last year in 02-carrier/manual_gdp/real_gdp_growth.csv; about Namibia's 2010-2024 average excluding 2020 (assumption)"
+new_connection_share_NAM_NORTH,0.70,1,"share of new household connections in the North: most unelectrified households are in the northern regions (assumption; regional access data not checked)"
+new_connection_share_NAM_CENTRAL,0.20,1,"share of new household connections in the Central node, mainly Windhoek informal settlements (assumption)"
+new_connection_share_NAM_COAST,0.05,1,share of new household connections at the Coast (assumption)
+new_connection_share_NAM_SOUTH,0.05,1,share of new household connections in the South (assumption)
+battery_power_cost_share,0.535,1,"power (inverter) share of a 1-hour battery's cost; Danish Energy Agency storage catalogue via PyPSA technology-data costs_2025.csv: inverter 287 EUR/kW, storage 250 EUR/kWh"
+battery_max_duration,8,h,longest lithium-ion battery the model may build (energy-to-power ratio); the shortest is Omburu's 1 h
+line_length_factor,1.25,1,"new line length per km of great-circle distance between the node coordinates (routing detours), the PyPSA-Eur default (config lines: length_factor)"
+existing_fleet_in_service_until,2050,year,"all 2023 plants (Ruacana, Van Eck, Anixas I, solar and wind) stay in service through the model horizon: no retirement dates are published; each is entered as built this year minus its lifetime (ZEN-garden keeps a plant in a 10-year step only if it lasts the whole step)"
+van_eck_in_service_until,2040,year,"Van Eck (coal, 1972-1979) retires in the 2030s: its 2017 rehabilitation extended its life by ten years, and in 2021 NamPower was extending its generation licence by about 10 years, closure depending on new capacity (The Brief, Oct 2021); kept in the 2030 step (2030-2039), not rebuilt in 2040"
+baynes_lifetime,50,year,"economic lifetime of a new large hydropower dam (IRENA Renewable Power Generation Costs: 40-80 years for large hydro; 50 is conservative)"
+baynes_fixed_om_share,0.02,1/year,"fixed O&M of Baynes as a share of capex per year (IRENA Renewable Power Generation Costs: 1-4% for large hydro, typically 2-2.5%)"
+pv_albedo,0.2,1,"ground reflectance in the ERA5 PV model; typical value"
+pv_noct_c,45,degC,"nominal operating cell temperature in the ERA5 PV model; typical crystalline silicon"
+pv_temperature_coefficient,-0.004,1/K,"PV power change per K of cell temperature above 25 degC; typical crystalline silicon"
+pv_tracker_limit_deg,60,degree,"maximum rotation of single-axis trackers in the ERA5 PV model"
+cmip6_half_window_years,2,year,"CMIP6 change of a future year: mean of the five years around it, against 2014-2023"

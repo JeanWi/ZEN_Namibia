@@ -1,0 +1,130 @@
+constant_access_rate_constant_use_no_hydrogen:
+  electricity:
+    demand_yearly_variation:
+      file: demand_yearly_variation_constant_access_rate_constant_use_no_hydrogen
+  hydrogen:
+    demand_yearly_variation:
+      file: demand_yearly_variation_constant_access_rate_constant_use_no_hydrogen
+constant_access_rate_rising_use_no_hydrogen:
+  electricity:
+    demand_yearly_variation:
+      file: demand_yearly_variation_constant_access_rate_rising_use_no_hydrogen
+  hydrogen:
+    demand_yearly_variation:
+      file: demand_yearly_variation_constant_access_rate_rising_use_no_hydrogen
+universal_access_2040_constant_use_no_hydrogen:
+  electricity:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_constant_use_no_hydrogen
+  hydrogen:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_constant_use_no_hydrogen
+universal_access_2040_rising_use_hydrogen_10pct_grid:
+  biomass_power_plant:
+    capacity_limit:
+      file: capacity_limit_universal_access_2040_rising_use_hydrogen_10pct_grid
+  power_line:
+    capacity_limit:
+      file: capacity_limit_universal_access_2040_rising_use_hydrogen_10pct_grid
+  electricity:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_10pct_grid
+  hydrogen:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_10pct_grid
+universal_access_2040_rising_use_hydrogen_10pct_island:
+  biomass_power_plant:
+    capacity_limit:
+      file: capacity_limit_universal_access_2040_rising_use_hydrogen_10pct_island
+  electricity:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_10pct_island
+  hydrogen:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_10pct_island
+universal_access_2040_rising_use_hydrogen_25pct_grid:
+  biomass_power_plant:
+    capacity_limit:
+      file: capacity_limit_universal_access_2040_rising_use_hydrogen_25pct_grid
+  power_line:
+    capacity_limit:
+      file: capacity_limit_universal_access_2040_rising_use_hydrogen_25pct_grid
+  electricity:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_25pct_grid
+  hydrogen:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_25pct_grid
+universal_access_2040_rising_use_hydrogen_25pct_island:
+  biomass_power_plant:
+    capacity_limit:
+      file: capacity_limit_universal_access_2040_rising_use_hydrogen_25pct_island
+  electricity:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_25pct_island
+  hydrogen:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_25pct_island
+universal_access_2040_rising_use_hydrogen_export_3eur:
+  biomass_power_plant:
+    capacity_limit:
+      file: capacity_limit_universal_access_2040_rising_use_hydrogen_export_3eur
+  electricity:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_export_3eur
+  hydrogen:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_export_3eur
+    availability_export_yearly_variation:
+      file: availability_export_yearly_variation_universal_access_2040_rising_use_hydrogen_export_3eur
+    price_export:
+      file: price_export_universal_access_2040_rising_use_hydrogen_export_3eur
+universal_access_2040_rising_use_hydrogen_export_4eur:
+  biomass_power_plant:
+    capacity_limit:
+      file: capacity_limit_universal_access_2040_rising_use_hydrogen_export_4eur
+  electricity:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_export_4eur
+  hydrogen:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_export_4eur
+    availability_export_yearly_variation:
+      file: availability_export_yearly_variation_universal_access_2040_rising_use_hydrogen_export_4eur
+    price_export:
+      file: price_export_universal_access_2040_rising_use_hydrogen_export_4eur
+universal_access_2040_rising_use_hydrogen_export_5eur:
+  biomass_power_plant:
+    capacity_limit:
+      file: capacity_limit_universal_access_2040_rising_use_hydrogen_export_5eur
+  electricity:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_export_5eur
+  hydrogen:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_export_5eur
+    availability_export_yearly_variation:
+      file: availability_export_yearly_variation_universal_access_2040_rising_use_hydrogen_export_5eur
+    price_export:
+      file: price_export_universal_access_2040_rising_use_hydrogen_export_5eur
+universal_access_2040_rising_use_hydrogen_export_6eur:
+  biomass_power_plant:
+    capacity_limit:
+      file: capacity_limit_universal_access_2040_rising_use_hydrogen_export_6eur
+  electricity:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_export_6eur
+  hydrogen:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_hydrogen_export_6eur
+    availability_export_yearly_variation:
+      file: availability_export_yearly_variation_universal_access_2040_rising_use_hydrogen_export_6eur
+    price_export:
+      file: price_export_universal_access_2040_rising_use_hydrogen_export_6eur
+universal_access_2040_rising_use_no_hydrogen:
+  electricity:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_no_hydrogen
+  hydrogen:
+    demand_yearly_variation:
+      file: demand_yearly_variation_universal_access_2040_rising_use_no_hydrogen

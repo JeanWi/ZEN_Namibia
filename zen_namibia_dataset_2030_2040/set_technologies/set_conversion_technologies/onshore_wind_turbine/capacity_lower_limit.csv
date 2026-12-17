@@ -1,0 +1,5 @@
+node,year,capacity_lower_limit
+NAM_COAST,2030,0.22
+NAM_COAST,2040,0.22
+NAM_SOUTH,2030,50.0
+NAM_SOUTH,2040,50.0

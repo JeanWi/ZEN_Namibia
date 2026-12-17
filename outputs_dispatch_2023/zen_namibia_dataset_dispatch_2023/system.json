@@ -13,6 +13,7 @@
     "hydro_turbine",
     "onshore_wind_turbine",
     "photovoltaics",
+    "hydrogen_link",
     "power_line",
     "battery",
     "hydrogen_storage"
@@ -35,6 +36,7 @@
   "storage_periodicity": true,
   "multiyear_periodicity": false,
   "set_transport_technologies": [
+    "hydrogen_link",
     "power_line"
   ],
   "set_transport_technologies_loss_exponential": [],
@@ -45,9 +47,7 @@
     "NAM_HYPHEN",
     "NAM_NORTH",
     "NAM_SOUTH",
-    "ZAF",
-    "ZMB",
-    "ZWE"
+    "NAM_WALVIS"
   ],
   "coords": {
     "NAM_NORTH": {
@@ -70,17 +70,9 @@
       "lon": 15.1594,
       "lat": -26.6481
     },
-    "ZAF": {
-      "lon": 28.1881,
-      "lat": -25.7461
-    },
-    "ZMB": {
-      "lon": 28.2833,
-      "lat": -15.4167
-    },
-    "ZWE": {
-      "lon": 31.0522,
-      "lat": -17.8292
+    "NAM_WALVIS": {
+      "lon": 14.5053,
+      "lat": -22.9576
     }
   },
   "exclude_parameters_from_TSA": true,
@@ -91,7 +83,7 @@
   "knowledge_depreciation_rate": 0.1,
   "reference_year": 2023,
   "unaggregated_time_steps_per_year": 8760,
-  "aggregated_time_steps_per_year": 2000,
+  "aggregated_time_steps_per_year": 1000,
   "conduct_time_series_aggregation": true,
   "optimized_years": 1,
   "interval_between_years": 1,

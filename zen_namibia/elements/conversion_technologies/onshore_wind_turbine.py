@@ -56,7 +56,7 @@ class OnshoreWindTurbine(ConversionTechnology):
         return RenewableFleet(self.source_path).get_capacity_lower_limit(self)
 
     def _set_max_load(self) -> Attribute:
-        """Renewables.ninja profile scaled to NamPower's 34.8% P50 yield."""
+        """ERA5 profiles; Rosh Pinah scaled to NamPower's P50 yield."""
         return RenewableFleet(self.source_path).get_max_load(self)
 
     def _set_capex_specific_conversion(self) -> Attribute:

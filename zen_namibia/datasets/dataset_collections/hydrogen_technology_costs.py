@@ -15,12 +15,16 @@ from zen_namibia.datasets.datasets.technology.iea_future_of_hydrogen import (
 from zen_namibia.datasets.datasets.technology.iea_global_hydrogen_review import (
     IEAGlobalHydrogenReview2024,
 )
+from zen_namibia.datasets.datasets.technology.iea_weo_cost_projections import (
+    IEAWEO2024CostProjections,
+)
 from zen_namibia.datasets.datasets.technology.rozzi_hydrogen_storage import (
     RozziHydrogenStorage,
 )
 from zen_namibia.datasets.datasets.technology.us_doe_hydrogen_storage import (
     USDOEHydrogenStorage,
 )
+from zen_namibia.utils import COST_BASE_YEAR, cost_by_year_df
 
 
 class HydrogenTechnologyCosts(DatasetCollection):
@@ -35,6 +39,7 @@ class HydrogenTechnologyCosts(DatasetCollection):
         return {
             "iea_global_hydrogen_review_2024": IEAGlobalHydrogenReview2024(self.source_path),
             "iea_future_of_hydrogen_2019": IEAFutureOfHydrogen2019(self.source_path),
+            "iea_weo_2024_cost_projections": IEAWEO2024CostProjections(self.source_path),
             "us_doe_hydrogen_storage": USDOEHydrogenStorage(self.source_path),
             "rozzi_hydrogen_storage": RozziHydrogenStorage(self.source_path),
             "assumptions": ZENNamibiaAssumptions(self.source_path),
@@ -65,11 +70,22 @@ class HydrogenTechnologyCosts(DatasetCollection):
     # ---------- electrolyser ----------
 
     def get_electrolyser_capex(self, element: Element) -> Attribute:
+        """IEA 2030 cost, then the IEA's projected decline (WEO 2024, outside China)."""
+        value = self.electrolyser_capex_per_mw()
+        iea = self.data["iea_weo_2024_cost_projections"]
         return element.capex_specific_conversion.set_data(
-            default_value=self.electrolyser_capex_per_mw(), unit=f"Euro/{element.power_unit}",
+            default_value=value, unit=f"Euro/{element.power_unit}",
+            df=cost_by_year_df(element, value,
+                               lambda year, base: iea.factor("electrolyser", year, base),
+                               "capex_specific_conversion"),
             source=cite(self, "IEA 2030 installed electrolyser cost per kW of electricity "
-                              "input; 2023 ECB USD/EUR rate.",
-                        "iea_global_hydrogen_review_2024", "monetary_conversion"))
+                              f"input; 2023 ECB USD/EUR rate. Held up to {COST_BASE_YEAR}; later "
+                              "years scaled by the IEA's projected change (WEO 2024, Stated "
+                              "Policies, upper range = outside China, linear between 2035 and "
+                              f"2050): x{iea.factor('electrolyser', 2040, COST_BASE_YEAR):.3f} "
+                              "in 2040.",
+                        "iea_global_hydrogen_review_2024", "iea_weo_2024_cost_projections",
+                        "monetary_conversion"))
 
     def get_electrolyser_opex_fixed(self, element: Element) -> Attribute:
         share = self.data["iea_future_of_hydrogen_2019"].value("electrolyser_fixed_om_share")

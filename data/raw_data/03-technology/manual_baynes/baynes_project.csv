@@ -1,0 +1,6 @@
+item,value,unit,source
+capacity_total_mw,881,MW,"AU-PIDA investment prospectus (Oct 2025): 860 MW main dam plus 21 MW regulating dam; NamPower update (Windhoek Express, Aug 2025): raised from 600 to 881 MW"
+namibia_share,0.5,1,"Namibia's share: equal sharing of capacity, energy and cost with Angola (50:50 public financing; AU-PIDA, SADC project portfolio)"
+energy_total_gwh,1610,GWh/year,"expected average generation (Power Technology plant profile; Global Energy Monitor)"
+capex_total_usd,1512000000,USD,"AU-PIDA investment prospectus (Oct 2025): main dam USD 1.375 bn plus regulating dam USD 0.137 bn, excluding associated infrastructure"
+commissioning_year,2032,year,"earliest current date: NamPower 2032 (Windhoek Express, Aug 2025), 2032-33 (NamPower, Further Africa, Oct 2026); Global Energy Monitor 2035 (pre-construction); AU-PIDA completion by Dec 2035; earlier 2028-29 targets slipped; no construction start or final investment decision yet"

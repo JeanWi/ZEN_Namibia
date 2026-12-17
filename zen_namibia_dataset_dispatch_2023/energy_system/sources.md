@@ -40,7 +40,7 @@ set_nodes
 ---------
 
 Step 1
-Four Namibian regions (North, Central, Coast, South), the off-grid hydrogen sites (near Luderitz and at Walvis Bay), and the neighbours Namibia trades with.
+Four Namibian regions (North, Central, Coast, South) and the coastal hydrogen sites (near Luderitz and at Walvis Bay).
 
 **Citation**
 
@@ -50,10 +50,9 @@ set_edges
 ---------
 
 Step 1
-One edge per direction of each SAPP interconnector and NamPower corridor, and between the off-grid hydrogen sites (hydrogen link only).
+One edge per direction of each NamPower corridor, between the hydrogen sites (hydrogen link only) and from each site to its grid node (grid-connected scenario only).
 
 **Citations**
 
-- **sapp_transfer_limits**: Southern African Power Pool (2023). SAPP interconnector transfer limits. SAPP Transfer Limits table (sapp.co.zw/transfer-limits). https://www.sapp.co.zw/transfer-limits. Note: Table is undated; applicable limit = lowest of thermal, voltage and stability limits
 - **manual_transmission**: ZEN Namibia (2026). NamPower transmission lines between the model's Namibian nodes. ZEN Namibia, data/raw_data/03-technology/manual_transmission/corridors.csv.. Note: Compiled from NamPower ECC renewal applications (MEFT EIA portal, 2020-2025), World Bank P177328 appraisal (2023), Windhoek Express (2024) and Windhoek Observer (2026)
 - **manual_nodes**: ZEN Namibia (2026). ZEN Namibia nodes. ZEN Namibia, data/raw_data/01-energy_system/manual_nodes/nodes.csv.. Note: Namibian nodes group the administrative regions; coordinates of a main town

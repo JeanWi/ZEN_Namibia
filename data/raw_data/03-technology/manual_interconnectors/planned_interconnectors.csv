@@ -1,0 +1,2 @@
+interconnector,utility_from,node_from,node_to,voltage_kv,model_limit_mw,in_service_from,source
+kunene_cahama_400kv,RNT,AGO,NAM_NORTH,400,300,2029,"Angola-Namibia Interconnector (ANNA): 166 km 400 kV Kunene (Namibia)-Cahama (Angola), commissioning 2029; agreements April 2026 (The Namibian; Green Building Africa); 300 MW firm power to Namibia (The Namibian); other reports give up to 500 MW; no SAPP transfer limit yet, so 300 MW is used"

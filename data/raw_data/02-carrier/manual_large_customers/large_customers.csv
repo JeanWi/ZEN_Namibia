@@ -1,5 +1,9 @@
-customer,node,electricity_gwh,year,basis,source
-Husab (Swakop Uranium),NAM_COAST,251,2023,reported,"Swakop Uranium Sustainability Report 2024, as quoted by Mining & Energy (26 Oct 2025), https://miningandenergy.com.na/swakop-uranium-achieves-record-processing-throughput/"
-Rossing Uranium,NAM_COAST,141,2023,derived,"Rossing 2023 Stakeholder Report, Key Environmental Metrics, p. 22: 1,208,298 GJ total energy x 42% from the grid / 3.6 GJ/MWh, https://rossing.com/files/2024/2023-stakeholder-report.pdf"
-Tsumeb smelter (Dundee Precious Metals),NAM_NORTH,157,2022,derived,"DPM Sustainability Report 2022, pp. 90-91: indirect energy intensity 15.16 GJ/t x 37,229 t blister / 3.6 GJ/MWh (read as electricity), https://www.dundeeprecious.com/site/assets/files/14816/2022-sustainability-report.pdf"
-B2Gold Otjikoto mine,NAM_NORTH,127,2024,estimated,"pv magazine (14 Aug 2024): about 14-15 MW drawn constantly from NamPower; 14.5 MW x 8,760 h"
+customer,node,electricity_gwh,year,first_year,last_year,basis,source
+Husab (Swakop Uranium),NAM_COAST,251,2023,,,reported,"Swakop Uranium Sustainability Report 2024, as quoted by Mining & Energy (26 Oct 2025), https://miningandenergy.com.na/swakop-uranium-achieves-record-processing-throughput/"
+Rossing Uranium,NAM_COAST,141,2023,,2036,derived,"Rossing 2023 Stakeholder Report, Key Environmental Metrics, p. 22: 1,208,298 GJ total energy x 42% from the grid / 3.6 GJ/MWh, https://rossing.com/files/2024/2023-stakeholder-report.pdf; licence and life of mine to 2036 (World Nuclear News, Feb 2023)"
+Tsumeb smelter (Dundee Precious Metals),NAM_NORTH,157,2022,,,derived,"DPM Sustainability Report 2022, pp. 90-91: indirect energy intensity 15.16 GJ/t x 37,229 t blister / 3.6 GJ/MWh (read as electricity), https://www.dundeeprecious.com/site/assets/files/14816/2022-sustainability-report.pdf"
+B2Gold Otjikoto mine,NAM_NORTH,127,2024,,2032,estimated,"pv magazine (14 Aug 2024): about 14-15 MW drawn constantly from NamPower; 14.5 MW x 8,760 h; processing until about 2032 (B2Gold Otjikoto mine page, reserves at 31 Dec 2025)"
+Langer Heinrich (Paladin),NAM_COAST,131,,2024,,estimated,"restarted in 2024; 15 MW x 8,760 h assumed (no published grid use)"
+Tumas (Deep Yellow),NAM_COAST,55,,2028,,estimated,"NamPower supply agreement Dec 2025, subject to FID (Mining Weekly, 17 Dec 2025); 1.21 TWh life-of-mine power in the 2021 PFS over about 22 years; start assumed 2028"
+Etango-8 (Bannerman),NAM_COAST,105,,2029,,estimated,"FID Oct 2026, first production 2028 (Mining Weekly, 23 Oct 2026); 14.1 MVA design load (Etango expansion scoping study, Mar 2024), about 12 MW x 8,760 h"
+Second Erongo desalination plant (NamWater),NAM_COAST,80,,2030,,estimated,"20 million m3/yr approved in 2024, not yet built (Namibian Sun, Nov 2025); about 4 kWh/m3 assumed; start assumed 2030"

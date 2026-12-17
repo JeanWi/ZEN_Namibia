@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 from zen_creator import Dataset, MetaData
 
-STEPS_PER_YEAR = 8760
+from zen_namibia.utils import STEPS_PER_YEAR
 
 
 class PyPSA(Dataset[pd.DataFrame]):

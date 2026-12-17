@@ -32,7 +32,7 @@ max_load:
   default_value: 1.0
   unit: '1'
 opex_specific_variable:
-  default_value: 277.2979534491753
+  default_value: 9.541852395170364
   unit: Euro/MWh
 opex_specific_fixed:
   default_value: 90464.73018976323

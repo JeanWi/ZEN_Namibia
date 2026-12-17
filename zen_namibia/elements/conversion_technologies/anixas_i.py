@@ -60,5 +60,5 @@ class AnixasI(ConversionTechnology):
         return TechnologyCosts(self.source_path).get_opex_specific_fixed(self)
 
     def _set_opex_specific_variable(self) -> Attribute:
-        """The NIRP lists "3 x N$1.55/kWh", applied as N$4.65/kWh; it excludes fuel."""
+        """NIRP N$1.55/kWh less the fuel it appears to include."""
         return TechnologyCosts(self.source_path).get_opex_specific_variable(self)

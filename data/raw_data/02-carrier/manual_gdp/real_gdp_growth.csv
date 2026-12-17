@@ -1,0 +1,9 @@
+year,growth,source
+2019,-0.008,World Bank WDI
+2020,-0.081,NSA via Trading Economics
+2021,0.036,World Bank WDI
+2022,0.054,"NSA, via Nedbank Namibia Insights (Aug 2025)"
+2023,0.044,"NSA, via Nedbank Namibia Insights (Aug 2025)"
+2024,0.038,NSA Annual National Accounts 2025
+2025,0.017,NSA Annual National Accounts 2025; IMF 2026 Article IV
+2026,0.021,IMF 2026 Article IV staff projection

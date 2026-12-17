@@ -6,28 +6,33 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from zen_creator import Attribute, Dataset, DatasetCollection, Element
+from zen_creator.datasets.datasets.metadata import AssumptionInformation
 from zen_creator.utils.scenario import Scenario
 
 from zen_namibia.datasets.dataset_collections._sources import cite
 from zen_namibia.datasets.datasets.assumptions.zen_namibia_assumptions import (
     ZENNamibiaAssumptions,
 )
-from zen_namibia.datasets.datasets.carrier.namibia_hydrogen_strategy import (
-    NamibiaHydrogenStrategy,
-)
 from zen_namibia.datasets.datasets.carrier.pypsa import STEPS_PER_YEAR
+from zen_namibia.datasets.datasets.technology.nampower_projects import NamPowerCommittedProjects
 from zen_namibia.datasets.datasets.energy_system.manual_nodes import ManualNodes
+from zen_namibia.datasets.dataset_collections.electricity_demand import ElectricityDemand
 from zen_namibia.datasets.dataset_collections.interconnectors import Interconnectors
-from zen_namibia.scenarios import DEFAULT, HYDROGEN_NAMES, HYDROGEN_TARGETS, scenarios
-from zen_namibia.utils import investment_years, model_years
+from zen_namibia.scenarios import (
+    DEFAULT, EXPORT_CAP, HYDROGEN_EXPORT_PRICE, HYDROGEN_SHARE, scenarios,
+)
+from zen_namibia.utils import DATA_YEAR, investment_years, model_years
+
+# Datasets cited by the hydrogen demand and export attributes.
+HYDROGEN_KEYS = ("electricity_demand", "assumptions", "manual_nodes", "interconnectors")
 
 
 class HydrogenDemand(DatasetCollection):
-    """Flat green hydrogen demand (MW, LHV): the production target of the hydrogen
-    scenario (Namibia's hydrogen strategy), split equally over the off-grid
-    hydrogen sites. A free hydrogen link joins the sites, so the model chooses
-    where to produce: the target is national, wherever it is made. Electrolysers
-    and hydrogen storage may be built only at the sites."""
+    """Flat green hydrogen demand (MW, LHV): a share of the year's national
+    electricity demand (of the scenario's demand case), split equally over the
+    coastal hydrogen sites. A free hydrogen link joins the sites, so the model chooses
+    where to produce. Electrolysers and hydrogen storage only at the sites;
+    islanded or grid-connected per scenario (Interconnectors)."""
 
     name = "hydrogen_demand"
 
@@ -36,10 +41,11 @@ class HydrogenDemand(DatasetCollection):
 
     def _get_data(self) -> dict[str, Dataset | DatasetCollection]:
         return {
-            "namibia_hydrogen_strategy": NamibiaHydrogenStrategy(self.source_path),
+            "electricity_demand": ElectricityDemand(self.source_path),
             "assumptions": ZENNamibiaAssumptions(self.source_path),
             "manual_nodes": ManualNodes(self.source_path),
             "interconnectors": Interconnectors(self.source_path),
+            "nampower_committed_projects": NamPowerCommittedProjects(self.source_path),
         }
 
     def sites(self) -> list[str]:
@@ -48,51 +54,53 @@ class HydrogenDemand(DatasetCollection):
     def mw_per_mt(self) -> float:
         """Flat demand (MW, LHV) of 1 Mt of hydrogen per year."""
         lhv = self.data["assumptions"].value("hydrogen_lhv")  # kWh/kg = MWh/t
-        return 1e6 * lhv / 8760.0
+        return 1e6 * lhv / STEPS_PER_YEAR
 
-    def target_mt(self, hydrogen: str, year: int) -> float:
-        """Production target (Mt/yr) of a hydrogen setup in a model year; zero
-        without hydrogen and before the strategy's first target year."""
-        targets = HYDROGEN_TARGETS.get(hydrogen, {})
-        if not targets or year < min(targets):
+    def total_mw(self, year: int, access: str, use: str, hydrogen: str) -> float:
+        """National flat hydrogen demand (MW, LHV) of a scenario in a model year."""
+        share = HYDROGEN_SHARE.get(hydrogen, 0.0)
+        if not share or year <= DATA_YEAR:
             return 0.0
-        if year not in targets:
-            raise ValueError(f"No hydrogen target for {year} in setup '{hydrogen}'")
-        return self.data["namibia_hydrogen_strategy"].target_mt(targets[year])
+        return share * self.data["electricity_demand"].energy_gwh(year, access, use) * 1e3 / STEPS_PER_YEAR
 
-    def _yearly(self, element: Element, hydrogen: str) -> pd.DataFrame:
-        """Demand of each model year as a multiple of 1 Mt/yr (at every site)."""
+    def mt(self, year: int, access: str, use: str, hydrogen: str) -> float:
+        """Hydrogen production (Mt/yr) of a scenario in a model year."""
+        return self.total_mw(year, access, use, hydrogen) / self.mw_per_mt()
+
+    def _yearly(self, element: Element, access: str, use: str, hydrogen: str) -> pd.DataFrame:
+        """Demand of each model year at every site (MW, as a multiple of 1 MW)."""
         years = model_years(element)
-        target = [self.target_mt(hydrogen, year) for year in years]
-        return pd.DataFrame({site: target for site in self.sites()},
+        per_site = [self.total_mw(y, access, use, hydrogen) / len(self.sites()) for y in years]
+        return pd.DataFrame({site: per_site for site in self.sites()},
                             index=pd.Index(years, name="year"))
 
     def get_demand(self, element: Element) -> Attribute:
         sites = self.sites()
-        share = self.mw_per_mt() / len(sites)
-        hourly = pd.DataFrame({site: np.full(STEPS_PER_YEAR, share) for site in sites},
-                              index=pd.RangeIndex(STEPS_PER_YEAR, name="time"))
-        # The base model is DEFAULT's setup; every selected scenario is listed
-        # (the base one with identical data) so all run under their names.
-        variations = [Scenario(name, yearly_variations_df=self._yearly(element, hydrogen))
-                      for name, _, hydrogen in scenarios(element)]
-        strategy = self.data["namibia_hydrogen_strategy"]
+        # Every selected scenario is listed, so all run under their names.
+        variations = [Scenario(name, yearly_variations_df=self._yearly(element, a, u, h))
+                      for name, a, u, h in scenarios(element)]
+        years = investment_years(element)
         setups = "; ".join(
-            f"{HYDROGEN_NAMES[h]}: " + ", ".join(
-                f"{strategy.target_mt(item):g} Mt in {year}" for year, item in targets.items())
-            for h, targets in HYDROGEN_TARGETS.items())
+            f"{share:.0%}: " + ", ".join(
+                f"{self.mt(y, *DEFAULT[:2], h) * 1e3:,.0f} kt in {y}" for y in years)
+            for h, share in HYDROGEN_SHARE.items() if h.startswith("island"))
         return element.demand.set_data(
             default_value=0.0,
             unit=element.power_unit,
-            df=hourly,
-            yearly_variations_df=self._yearly(element, DEFAULT[1]),
+            df=self._hourly_ones(),
+            yearly_variations_df=self._yearly(element, *DEFAULT),
             scenarios=variations,
             source=cite(
                 self,
-                f"Flat demand: production target of Namibia's green hydrogen strategy x LHV "
-                f"({self.mw_per_mt():,.0f} MW per Mt/yr), split equally over the off-grid "
-                f"hydrogen sites {', '.join(sites)}, which a free hydrogen link joins (the model "
-                f"chooses where to produce). {setups}; no_hydrogen: none.",
+                "Flat demand: hydrogen energy (LHV) of "
+                + " or ".join(f"{s:.0%}" for s in sorted(set(HYDROGEN_SHARE.values())))
+                + " of the year's national electricity demand (universal access, rising use), "
+                "split equally over the "
+                f"coastal hydrogen sites {', '.join(sites)}, which a free hydrogen link joins "
+                f"(the model chooses where to produce). {setups}; no_hydrogen: none. Island: "
+                "wind, solar, storage and electrolysers built at the sites, no grid line; "
+                "grid: plus a free line from each site to its grid node.",
+                *HYDROGEN_KEYS,
             ),
         )
 
@@ -100,6 +108,63 @@ class HydrogenDemand(DatasetCollection):
         """Electrolysers and hydrogen storage only at the hydrogen site."""
         return self.data["manual_nodes"].get_new_technology_capacity_limit(
             element, where="hydrogen", energy=energy)
+
+    def get_biomass_capacity_limit(self, element: Element) -> Attribute:
+        """Any grid region; in the hydrogen scenarios only the committed plants, so
+        biomass does not supply the electrolysers."""
+        limit = self.data["manual_nodes"].get_new_technology_capacity_limit(element)
+        if limit.df is None:
+            return limit
+        projects = self.data["nampower_committed_projects"]
+        committed = limit.df.copy()
+        committed.iloc[:, 0] = [projects.committed_by(element.name, year, node=node)
+                                for node, year in committed.index]
+        return limit.set_data(
+            scenarios=[Scenario(name, df=committed)
+                       for name, _, _, hydrogen in scenarios(element) if hydrogen != "none"],
+            source=AssumptionInformation(
+                description="Hydrogen scenarios: biomass capacity limited to the committed "
+                            "plants (Otjikoto), so biomass does not supply hydrogen."))
+
+    # ---------- export-price runs ----------
+
+    def _hourly_ones(self) -> pd.DataFrame:
+        return pd.DataFrame({site: np.ones(STEPS_PER_YEAR) for site in self.sites()},
+                            index=pd.RangeIndex(STEPS_PER_YEAR, name="time"))
+
+    def get_availability_export(self, element: Element) -> Attribute:
+        """Export runs: up to the EXPORT_CAP setup's flat output (MW, split over the
+        sites); none otherwise."""
+        variations = [Scenario(name, yearly_variations_df=self._yearly(element, a, u, EXPORT_CAP))
+                      for name, a, u, h in scenarios(element) if h in HYDROGEN_EXPORT_PRICE]
+        return element.availability_export.set_data(
+            default_value=0.0, unit=element.power_unit, df=self._hourly_ones(),
+            yearly_variations_df=self._yearly(element, *DEFAULT[:2], "none"),
+            scenarios=variations,
+            source=cite(self, "Export runs only: hydrogen export at the sites up to the flat "
+                              f"output of the {HYDROGEN_SHARE[EXPORT_CAP]:.0%} "
+                              f"{EXPORT_CAP.split('_')[0]} case; none otherwise.", *HYDROGEN_KEYS),
+        )
+
+    def get_availability_export_yearly(self, element: Element) -> Attribute:
+        """No yearly cap: the hourly cap limits export."""
+        return element.availability_export_yearly.set_data(
+            default_value=inf, unit=f"{element.power_unit}*h",
+            source=cite(self, "No yearly cap; export is limited hourly.", *HYDROGEN_KEYS),
+        )
+
+    def get_price_export(self, element: Element) -> Attribute:
+        """Export runs: the scenario's price (EUR/kg) as EUR/MWh (LHV)."""
+        lhv = self.data["assumptions"].value("hydrogen_lhv")  # MWh/t
+        variations = [Scenario(name, df=self._hourly_ones() * HYDROGEN_EXPORT_PRICE[h] * 1e3 / lhv)
+                      for name, _, _, h in scenarios(element) if h in HYDROGEN_EXPORT_PRICE]
+        return element.price_export.set_data(
+            default_value=0.0, unit=f"Euro/({element.power_unit}*h)", df=self._hourly_ones() * 0.0,
+            scenarios=variations,
+            source=cite(self, "Export runs: assumed export price at the sites, "
+                              + ", ".join(f"EUR {v:g}/kg" for v in HYDROGEN_EXPORT_PRICE.values())
+                              + " (EUR 30/MWh per EUR/kg at the LHV).", *HYDROGEN_KEYS),
+        )
 
     # ---------- hydrogen link between the sites ----------
 

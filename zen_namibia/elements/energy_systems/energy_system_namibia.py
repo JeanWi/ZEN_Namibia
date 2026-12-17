@@ -15,8 +15,8 @@ from zen_namibia.datasets.datasets.energy_system.manual_nodes import ManualNodes
 
 
 class EnergySystemNamibia(EnergySystem):
-    """Namibia and its neighbours (South Africa, Zambia, Zimbabwe), which only
-    trade at boundary prices over the cross-border lines."""
+    """Namibia in four regions and two coastal hydrogen sites; imports and exports
+    at the nodes where the interconnectors land (NAM_SOUTH, NAM_NORTH)."""
 
     name: str = "energy_system_namibia"
 

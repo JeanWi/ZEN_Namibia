@@ -5,12 +5,9 @@ set_nodes:
 - NAM_SOUTH
 - NAM_HYPHEN
 - NAM_WALVIS
-- ZAF
-- ZMB
-- ZWE
 reference_year: 2023
 unaggregated_time_steps_per_year: 8760
-aggregated_time_steps_per_year: 2000
+aggregated_time_steps_per_year: 1000
 conduct_time_series_aggregation: true
 optimized_years: 1
 interval_between_years: 1

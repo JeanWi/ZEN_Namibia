@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pandas as pd
 from zen_creator import Dataset, DatasetCollection
 
 from zen_namibia.datasets.datasets.assumptions.zen_namibia_assumptions import (
@@ -25,9 +26,10 @@ class ElectricityAccess(DatasetCollection):
     rate to the compact's 70% in 2030, then to the scenario's 2040 target.
     Households grow with the population (constant household size). Household
     demand at system level (sales x network losses) is:
-    - existing grid households (2023): ECB household sales, growing per household;
+    - existing grid households (2023): ECB household sales;
     - new connections: households x access minus those with access in 2023; the
-      grid share of them ramps up to a settled use per year.
+      grid share of them ramps up to the use per grid household.
+    Use per household: "const" stays at today's; "rising" grows each year.
     Off-grid connections add no grid demand.
     """
 
@@ -108,21 +110,42 @@ class ElectricityAccess(DatasetCollection):
         ecb = self.data["ecb_domestic_consumption"]
         return ecb.consumption_gwh(ecb.latest_year()) * 1e6 / self.grid_households()
 
-    def new_connection_kwh(self, years_connected: int) -> float:
-        """Use of a new grid connection in its n-th year (1 = year of connection)."""
-        return min(years_connected * self._assumed("new_connection_kwh_step"),
-                   self._assumed("new_connection_kwh_full"))
+    def use_factor(self, year: int, use: str) -> float:
+        """Use per grid household relative to today's."""
+        if use not in ("const", "rising"):
+            raise ValueError(f"Unknown household use '{use}'")
+        growth = self._assumed("household_use_growth") if use == "rising" else 0.0
+        return (1 + growth) ** (year - self.base_year())
 
-    def household_gwh(self, year: int, access: str) -> float:
-        """Household demand at system level (GWh)."""
+    def new_connection_kwh(self, years_connected: int) -> float:
+        """Use of a new grid connection in its n-th year (1 = year of connection), as a
+        share of the use per grid household: ramps up to it."""
+        return min(years_connected / self._assumed("new_connection_ramp_years"), 1.0)
+
+    def household_parts(self, year: int, access: str,
+                        use: str = "rising") -> tuple[float, float]:
+        """Demand (GWh, system level) of existing grid households and of new connections."""
         base = self.base_year()
-        existing = (self.grid_households() * self.existing_use_kwh()
-                    * (1 + self._assumed("household_use_growth")) ** (year - base))
+        per_household = self.existing_use_kwh() * self.use_factor(year, use)
+        existing = self.grid_households() * per_household
         share = self._assumed("new_connection_grid_share")
-        new = sum((self.new_connections(y, access) - self.new_connections(y - 1, access))
-                  * share * self.new_connection_kwh(year - y + 1)
-                  for y in range(base + 1, year + 1))
-        return (existing + new) / 1e6 * self.data["nampower_demand"].loss_factor(base)
+        new = per_household * sum(
+            (self.new_connections(y, access) - self.new_connections(y - 1, access))
+            * share * self.new_connection_kwh(year - y + 1)
+            for y in range(base + 1, year + 1))
+        losses = self.data["nampower_demand"].loss_factor(base) / 1e6
+        return existing * losses, new * losses
+
+    def household_gwh(self, year: int, access: str, use: str = "rising") -> float:
+        """Household demand at system level (GWh)."""
+        return sum(self.household_parts(year, access, use))
+
+    def new_connection_shares(self, nodes: list[str]) -> pd.Series:
+        """Share of new connections at each node (assumptions)."""
+        shares = pd.Series({n: self._assumed(f"new_connection_share_{n}") for n in nodes})
+        if abs(shares.sum() - 1) > 1e-9:
+            raise ValueError("new_connection_share_* must add up to 1")
+        return shares
 
     def describe(self, access: str) -> str:
         start = self._compact.access_rate()
@@ -135,10 +158,9 @@ class ElectricityAccess(DatasetCollection):
         a = self._assumed
         return (f"Households: {a('households_2023'):,.0f} (2023 census), growing with the UN WPP "
                 f"population. Existing grid households ({self._compact.grid_access_rate():.1%} "
-                f"of all): ECB household sales, {self.existing_use_kwh():,.0f} kWh each, "
-                f"+{a('household_use_growth'):.0%}/yr. New connections: "
-                f"{a('new_connection_grid_share'):.0%} on the grid, rising by "
-                f"{a('new_connection_kwh_step'):.0f} kWh/yr to "
-                f"{a('new_connection_kwh_full'):.0f} kWh/yr. Sales x NamPower's demand/sales "
+                f"of all): ECB household sales, {self.existing_use_kwh():,.0f} kWh each; "
+                f"constant, or +{a('household_use_growth'):.0%}/yr (rising use). New connections: "
+                f"{a('new_connection_grid_share'):.0%} on the grid, reaching the use per grid "
+                f"household over {a('new_connection_ramp_years'):.0f} years. Sales x NamPower's demand/sales "
                 f"ratio ({self.data['nampower_demand'].loss_factor(self.base_year()):.3f}) "
                 "for network losses.")

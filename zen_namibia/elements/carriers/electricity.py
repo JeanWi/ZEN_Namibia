@@ -15,7 +15,8 @@ from zen_namibia.datasets.datasets.assumptions.zen_namibia_assumptions import (
 
 
 class Electricity(Carrier):
-    """Electricity: demand in Namibia, imports and exports at the neighbours."""
+    """Electricity: demand in Namibia; imports at NAM_SOUTH and NAM_NORTH, exports
+    at NAM_SOUTH."""
 
     name: str = "electricity"
 
@@ -23,7 +24,7 @@ class Electricity(Carrier):
         super().__init__(model=model, power_unit=power_unit)
 
     def _set_demand(self) -> Attribute:
-        """PyPSA shape, NamPower totals, NIRP growth."""
+        """PyPSA shape, NamPower totals, trend growth plus households."""
         return ElectricityDemand(self.source_path).get_demand(self)
 
     def _set_price_shed_demand(self) -> Attribute:

@@ -29,13 +29,13 @@ min_load:
   default_value: 0.0
   unit: '1'
 max_load:
-  default_value: 0.21380644562058942
+  default_value: 0.26043045845389606
   unit: '1'
 opex_specific_variable:
   default_value: 0.0
   unit: Euro/MWh
 opex_specific_fixed:
-  default_value: 62889.08997600744
+  default_value: 21700.0
   unit: Euro/MW
 carbon_intensity_technology:
   default_value: 0.0

@@ -1,0 +1,4 @@
+item,value,unit,source
+hvac_overhead_capex,750,EUR/MW/km,"Danish Energy Agency, Technology Data for Energy Transport (July 2025), datasheet 1.6 el trans OH, via PyPSA technology-data outputs/costs_2025.csv (HVAC overhead investment, 2025 euros)"
+hvac_overhead_fixed_om,0.015,1/year,"Danish Energy Agency, Technology Data for Energy Transport (July 2025), datasheet 1.6 el trans OH, via PyPSA technology-data outputs/costs_2025.csv (HVAC overhead FOM 1.5%)"
+hvac_overhead_lifetime,40,year,"Danish Energy Agency, Technology Data for Energy Transport (July 2025), datasheet 1.6 el trans OH, via PyPSA technology-data outputs/costs_2025.csv (HVAC overhead lifetime)"

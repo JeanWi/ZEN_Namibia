@@ -1,0 +1,6 @@
+project,technology,capacity_mw,node,expected_cod,stage,source
+TeraSun Energy Arandis PV,photovoltaics,81,NAM_COAST,2025,"approved environmental clearance, pre-construction","Globeleq and Natura Energy (50:50), 81 MW (TaiyangNews; The Economist Namibia); MEFT EIA portal projects 2075 and 6155 (approved); Global Energy Monitor: pre-construction, planned 2025"
+Hyphen Phase 1 renewables (solar),photovoltaics,3750,NAM_HYPHEN,2030,FEED,"Namibia Green Industries Reference Pipeline, Nov 2026 (GH2 Namibia); Engineering News, Sep 2026: 3.75 GW wind and solar in Phase 1 (split not published); final investment decision moved to end-2027 (The Namibian, Oct 2026)"
+Hyphen Phase 1 renewables (wind),onshore_wind_turbine,3750,NAM_HYPHEN,2030,FEED,"as the solar row: 3.75 GW wind and solar together, split not published"
+Zhero solar,photovoltaics,2600,NAM_WALVIS,2031,FEED,"Namibia Green Industries Reference Pipeline, Nov 2026 (GH2 Namibia); Mining and Energy, Sep 2024; ESI Africa (about 3 GW approved); Erongo, about 70 km from Walvis Bay"
+HopHydro solar,photovoltaics,2500,NAM_WALVIS,2029,FEED,"HopHydro project page (2023); Elof Hansson Clean Tech (2,500 MW solar park); Mining and Energy; MarketWatch, Oct 2025; Erongo (Walvis Bay area)"

@@ -1,4 +1,5 @@
 """Dataset collections: combine several datasets into model attributes."""
+from .baynes_hydro import BaynesHydro
 from .electricity_access import ElectricityAccess
 from .electricity_demand import ElectricityDemand
 from .electricity_trade import ElectricityTrade
@@ -14,6 +15,7 @@ from .technology_costs import TechnologyCosts
 from .thermal_fleet import ThermalFleet
 
 __all__ = [
+    "BaynesHydro",
     "ElectricityAccess",
     "ElectricityDemand",
     "ElectricityTrade",

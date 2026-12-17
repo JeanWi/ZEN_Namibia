@@ -17,6 +17,11 @@ capacity_limit
 Step 1
 Assumption: not built in the reference year (the calibrated 2023 fleet); unlimited in later years at NAM_NORTH, NAM_CENTRAL, NAM_COAST, NAM_SOUTH; zero elsewhere.
 
+----
+
+Step 2
+Hydrogen scenarios: biomass capacity limited to the committed plants (Otjikoto), so biomass does not supply hydrogen.
+
 capacity_lower_limit
 --------------------
 

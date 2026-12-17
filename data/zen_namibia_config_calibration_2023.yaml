@@ -3,8 +3,8 @@ source_path: "./data/raw_data"
 
 # all settings in the system.yaml file with the exception of technology lists
 system:
-  # Namibia in four regions and two off-grid hydrogen sites (nodes.csv), plus the
-  # neighbours it trades with. Must list exactly the nodes of nodes.csv.
+  # Namibia in four regions and two coastal hydrogen sites (nodes.csv).
+  # Must list exactly the nodes of nodes.csv.
   set_nodes:
     - NAM_NORTH
     - NAM_CENTRAL
@@ -12,9 +12,6 @@ system:
     - NAM_SOUTH
     - NAM_HYPHEN
     - NAM_WALVIS
-    - ZAF
-    - ZMB
-    - ZWE
   # Calibration run: the 2023 fleet as it was, dispatch only (no investment,
   # no scenarios). The planning run is data/zen_namibia_config.yaml.
   reference_year: 2023
@@ -23,7 +20,7 @@ system:
   # representative hours (e.g. 500-2000; more is slower but closer to 8760). Storage levels
   # still follow the full year in order. Set conduct_time_series_aggregation
   # to false to solve all 8760 hours.
-  aggregated_time_steps_per_year: 2000
+  aggregated_time_steps_per_year: 1000
   conduct_time_series_aggregation: true
   optimized_years: 1
   interval_between_years: 1
@@ -33,9 +30,8 @@ system:
   allow_investment: true
 
 # add technologies/carriers to the model (resolved to the custom classes in zen_namibia/elements/)
-# Imports and exports enter Namibia only through the power_line
-# interconnectors from South Africa (ZAF, at NAM_SOUTH) and Zambia (ZMB, at NAM_NORTH); Zimbabwe (ZWE)
-# is connected to Zambia through the Kariba link.
+# Imports enter at NAM_SOUTH (South Africa: Eskom and SAPP market, also exports)
+# and NAM_NORTH (ZESCO and ZPC contracts); no neighbour nodes.
 # Natural gas is omitted until the model has sourced 2023 capacity and fuel data.
 elements:
   insert:

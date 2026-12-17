@@ -5,39 +5,41 @@ lifetime
 --------
 
 Step 1
-Assumption: existing_plant_lifetime = 25 year: placeholder lifetime of the existing coal, HFO and hydro plants (Van Eck, Anixas I, Ruacana); irrelevant while they cannot be expanded; to be replaced with plant data
+Assumption: existing_plant_lifetime = 25 year: placeholder lifetime of the existing coal, HFO and hydro plants (Van Eck, Anixas I, Ruacana); with existing_fleet_in_service_until it sets their vintage; to be replaced with plant data
 
 capacity_existing
 -----------------
 
 Step 1
-Installed capacity in 2023 (ruacana_hydro_mw in capacities.csv, 347 MW) at NAM_NORTH, as one vintage built in 2023.
+Installed capacity in 2023 (ruacana_hydro_mw in capacities.csv, 347 MW) at NAM_NORTH, in service until 2050 (vintage 2023).
 
 **Citations**
 
 - **nampower_capacities**: NamPower (2025). NamPower annual reports and statistics 2019-2025. NamPower Integrated Annual Reports.. Note: compiled in the ZEN Namibia baseline workbook
 - **manual_plant_locations**: ZEN Namibia (2026). Location of NamPower's power stations. ZEN Namibia, data/raw_data/01-energy_system/manual_nodes/plant_locations.csv.
+- **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.
 
 capacity_limit
 --------------
 
 Step 1
-Installed capacity in every year (not expandable); zero at other nodes.
+Installed capacity until 2050 (not expandable, not rebuilt); zero at other nodes.
 
 **Citations**
 
 - **nampower_capacities**: NamPower (2025). NamPower annual reports and statistics 2019-2025. NamPower Integrated Annual Reports.. Note: compiled in the ZEN Namibia baseline workbook
 - **manual_plant_locations**: ZEN Namibia (2026). Location of NamPower's power stations. ZEN Namibia, data/raw_data/01-energy_system/manual_nodes/plant_locations.csv.
+- **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.
 
 max_load
 --------
 
 Step 1
-Monthly availability from rainfall near Ruacana (Renewables.ninja MERRA-2; a seasonal proxy for river flow), centred rolling mean plus a base flow (assumptions), scaled so the annual upper bound equals NamPower's Ruacana generation (1,323 GWh, FY2022/23, used for 2023).
+Monthly availability from ERA5 rainfall near Ruacana (a seasonal proxy for river flow), centred rolling mean plus a base flow, scaled to NamPower's Ruacana generation (1,323 GWh, FY2022/23).
 
 **Citations**
 
-- **renewables_ninja**: Pfenninger, S., Staffell, I. (2016). Long-term patterns of European PV output using 30 years of validated hourly reanalysis and satellite data. Energy. https://doi.org/10.1016/j.energy.2016.08.060
+- **era5_profiles**: Hersbach, H., Bell, B., Berrisford, P., et al. (2020). The ERA5 global reanalysis. Quarterly Journal of the Royal Meteorological Society. https://doi.org/10.1002/qj.3803. Note: Hourly 2014-2023 ERA5 irradiance, temperature, wind at 10 and 100 m and precipitation from the Open-Meteo Historical Weather API (models=era5, CC BY 4.0); plant settings from the Renewables.ninja files; turbine power curves from the Renewables.ninja VWF model
 - **nampower_capacities**: NamPower (2025). NamPower annual reports and statistics 2019-2025. NamPower Integrated Annual Reports.. Note: compiled in the ZEN Namibia baseline workbook
 - **assumptions**: ZEN Namibia (2026). ZEN Namibia modelling assumptions. ZEN Namibia, data/raw_data/05-assumptions/zen_namibia_assumptions.csv.
 - **manual_plant_locations**: ZEN Namibia (2026). Location of NamPower's power stations. ZEN Namibia, data/raw_data/01-energy_system/manual_nodes/plant_locations.csv.

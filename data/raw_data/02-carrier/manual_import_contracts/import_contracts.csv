@@ -1,0 +1,6 @@
+supplier,node,contract_type,contract_mw,non_firm_mw,start,end,imports_2023_gwh,cap_in_model,line_utility,source
+ZESCO,NAM_NORTH,firm,180,,2020,,1478,yes,ZESCO,"100 MW agreement (2020) plus 80 MW (April 2022); reported as a 10-year firm contract (Lusaka Times and The Brief, January 2023)"
+ZPC,NAM_NORTH,ppa,80,,2015,2030,330,yes,ZESCO,"15-year 80 MW power purchase agreement from April 2015, tied to financing the Kariba South expansion (NewsDay and Southern Eye, October 2014)"
+ESKOM,NAM_SOUTH,firm,100,300,2017,2025,466,no,,"100 MW firm plus up to 300 MW non-firm when available; ends 2025, extendable to 2027 (Republikein, April 2024); not capped in the model because Eskom and SAPP market trade share NAM_SOUTH, limited by the 575 MW SAPP transfer limit"
+SAPP,NAM_SOUTH,market,,,,,210,no,,SAPP day-ahead market purchases; no contract; priced at the monthly SAPP price
+RNT,NAM_NORTH,planned,300,,2029,,0,yes,RNT,"Angola (RNT) supply over the planned ANNA 400 kV link from 2029: 300 MW firm (The Namibian, April 2026); no contract or price published, so priced at NamPower's average import price like the other North contracts"

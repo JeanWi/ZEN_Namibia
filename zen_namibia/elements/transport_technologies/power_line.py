@@ -14,7 +14,8 @@ from zen_namibia.datasets.datasets.assumptions.zen_namibia_assumptions import (
 
 
 class PowerLine(TransportTechnology):
-    """Cross-border lines and NamPower's corridors, one capacity per direction."""
+    """NamPower's corridors between the regions, one capacity per direction;
+    expandable at the DEA overhead line cost."""
 
     name: str = "power_line"
 
@@ -29,7 +30,7 @@ class PowerLine(TransportTechnology):
     # ---------- Required methods that are called during object build ----------
 
     def _set_lifetime(self) -> Attribute:
-        return ZENNamibiaAssumptions(self.source_path).get_lifetime(self, "power_line_lifetime")
+        return Interconnectors(self.source_path).get_lifetime(self)
 
     # ---------- Optional methods for overriding default attributes ----------
 
@@ -42,6 +43,12 @@ class PowerLine(TransportTechnology):
     def _set_capacity_lower_limit(self) -> Attribute:
         """Lines commissioned after 2023 must be built."""
         return Interconnectors(self.source_path).get_capacity_lower_limit(self)
+
+    def _set_capex_per_distance_transport(self) -> Attribute:
+        return Interconnectors(self.source_path).get_capex_per_distance(self)
+
+    def _set_opex_specific_fixed(self) -> Attribute:
+        return Interconnectors(self.source_path).get_opex_specific_fixed(self)
 
     def _set_opex_specific_variable(self) -> Attribute:
         """Tiny wheeling cost against loop flows."""

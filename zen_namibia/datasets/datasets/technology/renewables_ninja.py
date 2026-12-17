@@ -6,14 +6,13 @@ from pathlib import Path
 import pandas as pd
 from zen_creator import Dataset, MetaData
 
-STEPS_PER_YEAR = 8760
+from zen_namibia.utils import STEPS_PER_YEAR
 
 
 class RenewablesNinja(Dataset[dict[str, pd.Series]]):
     """Renewables.ninja hourly 2023 wind and solar output per site, as a
     fraction of simulated capacity, keyed by file name (``pv_*.csv``,
-    ``wind_*.csv``). The folder also holds the MERRA-2 weather near Ruacana,
-    used for hydro availability."""
+    ``wind_*.csv``)."""
 
     name = "renewables_ninja"
 
@@ -44,53 +43,24 @@ class RenewablesNinja(Dataset[dict[str, pd.Series]]):
             raise FileNotFoundError(f"No Renewables.ninja profiles in {self.path}")
         return profiles
 
-    def capacity_factor(self, profile_file: str) -> pd.Series:
-        """One site's hourly output as a fraction of its capacity."""
-        if profile_file not in self.data:
-            raise FileNotFoundError(
-                f"Missing Renewables.ninja profile {profile_file} in {self.path}"
-            )
-        return self.data[profile_file]
 
-    def hydro_precipitation(self) -> pd.DataFrame:
-        """Hourly 2023 precipitation near Ruacana (mm/h)."""
-        weather_path = self.path / "weather_ruacana_2023.csv"
-        weather = pd.read_csv(weather_path, comment="#", parse_dates=["time"])
-        required = {"time", "prectotland"}
-        missing = required.difference(weather.columns)
-        if missing:
-            raise ValueError(
-                "weather_ruacana_2023.csv is missing columns: "
-                f"{', '.join(sorted(missing))}"
-            )
-        if len(weather) != STEPS_PER_YEAR or weather["time"].isna().any():
-            raise ValueError("Hydro weather must contain 8,760 valid 2023 hourly rows")
-        if (
-            weather["time"].dt.year.nunique() != 1
-            or int(weather["time"].dt.year.iloc[0]) != 2023
-        ):
-            raise ValueError("weather_ruacana_2023.csv must contain calendar-year 2023")
-        weather["prectotland"] = pd.to_numeric(weather["prectotland"], errors="raise")
-        if weather["prectotland"].isna().any() or (weather["prectotland"] < 0).any():
-            raise ValueError(
-                "Hydro weather precipitation must be complete and non-negative"
-            )
-        return weather[["time", "prectotland"]]
+def ninja_metadata(path: Path) -> dict:
+    """Header of a Renewables.ninja file (units and simulation parameters)."""
+    with path.open(encoding="utf-8-sig") as file:
+        for line in file:
+            if line.startswith("# {"):
+                return json.loads(line[2:])
+    raise ValueError(f"No Renewables.ninja simulation metadata in {path.name}")
+
+
+def ninja_params(path: Path) -> dict:
+    """Simulation parameters (site, PV system or turbine) of a Renewables.ninja file."""
+    return ninja_metadata(path)["params"]
 
 
 def _load_hourly_profile(profile_path: Path) -> pd.Series:
     """Read and validate one 2023 Renewables.ninja hourly power profile."""
-    metadata = None
-    with profile_path.open(encoding="utf-8-sig") as profile_file:
-        for line in profile_file:
-            line = line.strip()
-            if line.startswith("# {"):
-                metadata = json.loads(line[2:])
-                break
-    if metadata is None:
-        raise ValueError(
-            f"No Renewables.ninja simulation metadata in {profile_path.name}"
-        )
+    metadata = ninja_metadata(profile_path)
     params = metadata.get("params", {})
     if params.get("date_from") != "2023-01-01" or params.get("date_to") != "2023-12-31":
         raise ValueError(f"{profile_path.name} must cover calendar year 2023")

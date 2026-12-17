@@ -33,22 +33,20 @@ class RegionalDemandShares(DatasetCollection):
             "manual_nodes": ManualNodes(self.source_path),
         }
 
-    def energy_by_node(self) -> pd.Series:
-        """Covered annual electricity use per Namibian node (GWh)."""
-        sales = self.data["ecb_distribution_sales"].data
-        customers = self.data["manual_large_customers"].data
-        unassigned = sales.loc[sales["node"] == "", "sales_gwh"].sum()
-        central = self.data["assumptions"].value("nampower_distribution_central_share")
-        energy = (sales.loc[sales["node"] != ""].groupby("node")["sales_gwh"].sum()
-                  .add(customers.groupby("node")["electricity_gwh"].sum(), fill_value=0.0))
-        energy = energy.add(pd.Series({"NAM_CENTRAL": central * unassigned,
-                                       "NAM_SOUTH": (1 - central) * unassigned}), fill_value=0.0)
+    def _check(self, energy: pd.Series) -> pd.Series:
         nodes = self.data["manual_nodes"].domestic_nodes()
         unknown = set(energy.index).difference(nodes)
         if unknown:
             raise ValueError(f"Demand at non-Namibian nodes: {unknown}")
         return energy.reindex(nodes, fill_value=0.0)
 
-    def shares(self) -> pd.Series:
-        energy = self.energy_by_node()
+    def distribution_shares(self) -> pd.Series:
+        """Node shares of distributor sales (households, commerce, smaller industry)."""
+        sales = self.data["ecb_distribution_sales"].data
+        unassigned = sales.loc[sales["node"] == "", "sales_gwh"].sum()
+        central = self.data["assumptions"].value("nampower_distribution_central_share")
+        energy = sales.loc[sales["node"] != ""].groupby("node")["sales_gwh"].sum().add(
+            pd.Series({"NAM_CENTRAL": central * unassigned,
+                       "NAM_SOUTH": (1 - central) * unassigned}), fill_value=0.0)
+        energy = self._check(energy)
         return energy / energy.sum()

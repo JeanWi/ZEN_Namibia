@@ -1,14 +1,14 @@
 # ZEN Namibia
 
 ZEN-garden model of the Namibian electricity system, built with zen-creator.
-Two runs, both on 2,000 representative hours:
+Two runs, both on 1,000 representative hours:
 
-- **planning** (default): 2030 and 2040 with investment, for five named
-  scenarios: four access levels without hydrogen
-  (`constant_access_no_hydrogen`, `access_80pct_by_2040_no_hydrogen`,
-  `access_90pct_by_2040_no_hydrogen`, `universal_access_by_2040_no_hydrogen`)
-  and one off-grid hydrogen target at constant access
-  (`constant_access_hydrogen_1mt_2030_5mt_2040`) (`zen_namibia/scenarios.py`; see Scenarios in
+- **planning** (default): 2030 and 2040 with investment, for twelve named
+  scenarios: a 2 x 2 of access (constant access rate / universal by 2040) and use
+  per household (constant / rising) without hydrogen, and universal access with
+  rising use plus hydrogen at 10% or 25% of electricity demand, islanded at the
+  coast or grid-connected, or islanded and sold at €3–6/kg
+  (`zen_namibia/scenarios.py`; see Scenarios in
   `data/raw_data/README.md`).
 - **calibration**: 2023 only, the existing fleet, dispatch only; to compare
   with NamPower's 2023 figures.
@@ -21,9 +21,10 @@ not costed year by year. Solving every year 2023–2040 needs about 20 million
 constraints per scenario (Euler, not a 16 GB PC).
 
 Nodes: Namibia in four grid regions (`NAM_NORTH`, `NAM_CENTRAL`, `NAM_COAST`,
-`NAM_SOUTH`) joined by NamPower's corridors, two off-grid hydrogen sites
-(`NAM_HYPHEN` near Lüderitz, `NAM_WALVIS` at Walvis Bay), and the neighbours South Africa (`ZAF`), Zambia
-(`ZMB`) and Zimbabwe (`ZWE`, reached only through Zambia).
+`NAM_SOUTH`) joined by NamPower's corridors, two coastal hydrogen sites
+(`NAM_HYPHEN` near Lüderitz, `NAM_WALVIS` at Walvis Bay). No neighbour nodes:
+imports arrive at `NAM_SOUTH` (South Africa) and `NAM_NORTH` (Zambia, Zimbabwe;
+Angola from 2029).
 
 ## Setup
 
@@ -74,34 +75,70 @@ element folder of the built dataset has a `sources.md`.
 
 Details and sources are in `data/raw_data/README.md`.
 
-- The 2023 fleet is existing capacity; committed projects and new lines are
-  minimum capacities from their first year. Later years allow investment.
+- The 2023 fleet is existing capacity, in service until 2050 (no retirement
+  dates are published; entered as built in 2050 minus its lifetime, since
+  ZEN-garden drops a plant from a 10-year step it does not last). Van Eck
+  retires in the 2030s (licence extended about 10 years in 2021): it runs in
+  2030 and is gone, not rebuilt, in 2040. Committed
+  projects and new lines are minimum capacities from their first year. Later
+  years allow investment.
 - Demand: the 2023 hourly profile scaled to each year's total, which is
-  non-household demand (NamPower's energy up to 2025, then NIRP 2022 growth of
-  2.7%/yr) plus household demand of the access scenario (today's grid
+  non-household demand (NamPower's energy up to 2025; then large customers by
+  their start and end years, the rest +2.7%/yr, NIRP 2022) plus household demand of the access scenario (today's grid
   households, plus new connections from the census and the UN population);
-  split over the regions by their share of annual use (North 30%, Central 32%,
-  Coast 30%, South 8.5%), with the same hourly shape everywhere.
-- New PV and wind only at nodes with an hourly profile; engines and biomass at
+  split over the regions each year: large customers (mines, desalination) at
+  their region with start and end years, new connections 70% in the North,
+  the rest by distributor sales. Shares North/Central/Coast/South: 29/35/27/9%
+  (2023), 28/32/32/9% (2030), 29/35/28/9% (2040); same hourly shape everywhere. A bottom-up
+  projection (GDP, large customers, households: 5,055 GWh in 2040) is kept
+  for comparison only.
+- Weather: all wind, solar and hydro profiles come from ERA5 2023 hourly
+  weather (Open-Meteo archive) at each existing plant, with the plant's
+  settings from its Renewables.ninja file (tracking, tilt, turbine, hub
+  height); hydro from ERA5 rainfall near Ruacana. 2030 and 2040 keep the 2023
+  hourly pattern, scaled to the 2014–2023 mean and the CMIP6 climate change.
+- New PV and wind at every Namibian node (wind at North and Central from
+  ERA5 at the node, capacity factor 21% and 15%); engines and biomass at
   any grid region; batteries at any Namibian node; electrolysers and hydrogen
   storage only at the hydrogen sites. These have no electricity demand and
-  no grid line; `NAM_HYPHEN` borrows the South's wind and solar profiles,
-  `NAM_WALVIS` the Coast's.
-- Hydrogen: flat demand of the national strategy's targets (1–2 Mt/yr in
-  2030, 5–10 Mt/yr in 2040; modelled: 1 Mt in 2030, 5 Mt in 2040), half at each site; a free virtual
+  no grid line; `NAM_HYPHEN` borrows the South's solar profile,
+  `NAM_WALVIS` the Coast's. Their wind is hourly ERA5 wind at 100 m
+  through a Vestas V112-3.3 MW power curve (capacity factor 41% at
+  Lüderitz, 23% at Walvis Bay, also used for new Coast wind).
+- Baynes hydro (Kunene, with Angola): committed from 2040 (commissioning 2032–2035),
+  Namibia's half (440.5 MW, 805 GWh/yr) at USD 1,716/kW; Ruacana's
+  seasonal shape, scaled to its energy and the CMIP6 rainfall change.
+- Planned projects (`planned_projects.csv`: TeraSun Arandis PV, Hyphen, Zhero
+  and HopHydro renewables) are not forced; the build checks that each lies at
+  a node where its technology can expand.
+- Hydrogen: flat demand of 10% or 25% of electricity demand (16–62 kt/yr;
+  the strategy's 1–5 Mt/yr is no longer modelled), half at each site; a free virtual
   `hydrogen_link` joins the sites, so the model chooses where to produce and
   sizes each site's wind, solar, batteries, electrolysers and storage freely.
-- Corridors between regions carry circuits x an assumed capacity per voltage
-  and are not expandable.
-- Trade: imports only at `ZAF`, `ZMB` and `ZWE`, exports only at `ZAF`, over
-  `power_line` (575 MW South Africa, 300 MW Zambia, 428 MW Zambia–Zimbabwe per
-  direction). South Africa trades at the 2023 SAPP day-ahead price by time of
-  use; ZESCO and ZPC contracts (capped at 180 MW and 80 MW) at NamPower's
-  average import price. Exports are capped at that price, so contract imports
-  cannot be resold.
+  Export runs: no demand; hydrogen sells at the sites at €3, 4, 5 or 6/kg, up
+  to the 25% case's flat output (152 MW in 2030, 237 MW in 2040), so the model
+  chooses how much to produce.
+- Costs: capex of solar PV, onshore wind, batteries and electrolysers is
+  held to 2030 and falls by 2040 with the IEA's World Energy Outlook 2024
+  projections (Stated Policies): PV -16%, wind -8%, electrolysers -15%,
+  batteries -16%. Batteries (1–8 h) split capex 53.5% power, 46.5% energy;
+  engine variable O&M is the NIRP's less its fuel part (€9.5/MWh).
+- Corridors between regions carry circuits x an assumed capacity per voltage;
+  from 2030 they can be expanded at €750/MW/km (Danish Energy Agency) over
+  1.25 x the great-circle distance, each direction paid separately.
+- Trade: imports at `NAM_SOUTH` (SAPP day-ahead price by time of use, up to
+  575 MW) and `NAM_NORTH` (ZESCO and ZPC contracts at NamPower's average import
+  price, up to 260 MW, plus 300 MW from Angola over the planned ANNA link from
+  2029, at the same price); exports only at `NAM_SOUTH`, capped at that price so
+  contract imports cannot be resold.
 - Costs: NamPower prices and coal price; Anixas I HFO price estimated from the
   NIRP 2020 price and INSEE market prices; NIRP O&M scaled to 2023 with CPI;
-  PV and wind O&M from IRENA, not CPI-scaled. Fuel supply is unbounded.
+  PV O&M from IRENA, wind O&M from the EU Reference Scenario 2020 (21 EUR/kW/yr
+  in 2030, 20 in 2040), not CPI-scaled. Fuel supply is unbounded.
+- Reported costs: capex only for capacity built after 2023 (committed
+  projects and the model's own build); the 2023 plants and lines pay O&M and
+  fuel. ZEN-garden also charges capex on existing capacity, a constant that
+  changes no decision; `scripts/scenario_plots.py` removes it.
 - Natural gas is not included until sourced 2023 capacity and fuel data exist.
 
 ## Running on ETH Euler

@@ -15,6 +15,7 @@ from zen_creator import Element
 
 # Year of the hourly data and of the existing fleet.
 DATA_YEAR = 2023
+STEPS_PER_YEAR = 8760  # hours per year
 
 
 def model_years(element: Element) -> list[int]:
@@ -34,6 +35,12 @@ def investment_years(element: Element) -> list[int]:
 def _ordered(*node_lists: Iterable[str]) -> list[str]:
     """Union of node lists, in order of first appearance."""
     return list(dict.fromkeys(node for nodes in node_lists for node in nodes))
+
+
+def existing_vintage(element: Element, lifetime: float, in_service_until: float) -> int:
+    """Build year that keeps the 2023 fleet until ``in_service_until``, no later
+    than the first model year (ZEN-garden's remaining lifetime counts from it)."""
+    return int(min(in_service_until - lifetime, model_years(element)[0]))
 
 
 def capacity_existing_df(capacity_by_node: Mapping[str, float], year: int = DATA_YEAR,
@@ -83,3 +90,37 @@ def capacity_lower_limit_df(element: Element, existing_by_node: Mapping[str, flo
         {name: list(rows.values())},
         index=pd.MultiIndex.from_tuples(list(rows), names=["node", "year"]),
     )
+
+
+# Costs as sourced apply up to this year; later model years follow the IEA's
+# projected cost decline from it (zen_namibia/datasets/datasets/technology/
+# iea_weo_cost_projections.py).
+COST_BASE_YEAR = 2030
+
+
+def cost_by_year_df(element: Element, base_value: float,
+                    factor: Callable[[int, int], float], name: str) -> pd.DataFrame:
+    """Cost per model year: ``base_value`` up to COST_BASE_YEAR, then
+    ``base_value x factor(year, COST_BASE_YEAR)``."""
+    years = model_years(element)
+    return pd.DataFrame(
+        {name: [base_value * (factor(year, COST_BASE_YEAR) if year > COST_BASE_YEAR else 1.0)
+                for year in years]},
+        index=pd.Index(years, name="year"),
+    )
+
+
+def profiles_by_year(by_year: Mapping[int, pd.DataFrame]
+                     ) -> tuple[pd.DataFrame, pd.DataFrame | None]:
+    """One profile per node (its year with the highest mean) and yearly factors
+    <= 1 for the other years; no factors with one year."""
+    years = list(by_year)
+    if len(years) == 1:
+        return by_year[years[0]], None
+    means = pd.DataFrame({year: profile.mean() for year, profile in by_year.items()})
+    best = means.idxmax(axis=1)
+    base = pd.DataFrame({node: by_year[best[node]][node] for node in means.index})
+    top = means.max(axis=1).where(lambda m: m > 0, 1.0)
+    variation = means.div(top, axis=0).T
+    variation.index.name = "year"
+    return base, variation
