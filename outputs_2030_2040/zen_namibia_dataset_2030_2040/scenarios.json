@@ -1,0 +1,256 @@
+{
+  "constant_access_rate_constant_use_no_hydrogen": {
+    "electricity": {
+      "demand_yearly_variation": {
+        "file": "demand_yearly_variation_constant_access_rate_constant_use_no_hydrogen"
+      }
+    },
+    "hydrogen": {
+      "demand_yearly_variation": {
+        "file": "demand_yearly_variation_constant_access_rate_constant_use_no_hydrogen"
+      }
+    },
+    "base_scenario": "constant_access_rate_constant_use_no_hydrogen",
+    "sub_folder": "",
+    "param_map": {}
+  },
+  "constant_access_rate_rising_use_no_hydrogen": {
+    "electricity": {
+      "demand_yearly_variation": {
+        "file": "demand_yearly_variation_constant_access_rate_rising_use_no_hydrogen"
+      }
+    },
+    "hydrogen": {
+      "demand_yearly_variation": {
+        "file": "demand_yearly_variation_constant_access_rate_rising_use_no_hydrogen"
+      }
+    },
+    "base_scenario": "constant_access_rate_rising_use_no_hydrogen",
+    "sub_folder": "",
+    "param_map": {}
+  },
+  "universal_access_2040_constant_use_no_hydrogen": {
+    "electricity": {
+      "demand_yearly_variation": {
+        "file": "demand_yearly_variation_universal_access_2040_constant_use_no_hydrogen"
+      }
+    },
+    "hydrogen": {
+      "demand_yearly_variation": {
+        "file": "demand_yearly_variation_universal_access_2040_constant_use_no_hydrogen"
+      }
+    },
+    "base_scenario": "universal_access_2040_constant_use_no_hydrogen",
+    "sub_folder": "",
+    "param_map": {}
+  },
+  "universal_access_2040_rising_use_hydrogen_10pct_grid": {
+    "biomass_power_plant": {
+      "capacity_limit": {
+        "file": "capacity_limit_universal_access_2040_rising_use_hydrogen_10pct_grid"
+      }
+    },
+    "power_line": {
+      "capacity_limit": {
+        "file": "capacity_limit_universal_access_2040_rising_use_hydrogen_10pct_grid"
+      }
+    },
+    "electricity": {
+      "demand_yearly_variation": {
+        "file": "demand_yearly_variation_universal_access_2040_rising_use_hydrogen_10pct_grid"
+      }
+    },
+    "hydrogen": {
+      "demand_yearly_variation": {
+        "file": "demand_yearly_variation_universal_access_2040_rising_use_hydrogen_10pct_grid"
+      }
+    },
+    "base_scenario": "universal_access_2040_rising_use_hydrogen_10pct_grid",
+    "sub_folder": "",
+    "param_map": {}
+  },
+  "universal_access_2040_rising_use_hydrogen_10pct_island": {
+    "biomass_power_plant": {
+      "capacity_limit": {
+        "file": "capacity_limit_universal_access_2040_rising_use_hydrogen_10pct_island"
+      }
+    },
+    "electricity": {
+      "demand_yearly_variation": {
+        "file": "demand_yearly_variation_universal_access_2040_rising_use_hydrogen_10pct_island"
+      }
+    },
+    "hydrogen": {
+      "demand_yearly_variation": {
+        "file": "demand_yearly_variation_universal_access_2040_rising_use_hydrogen_10pct_island"
+      }
+    },
+    "base_scenario": "universal_access_2040_rising_use_hydrogen_10pct_island",
+    "sub_folder": "",
+    "param_map": {}
+  },
+  "universal_access_2040_rising_use_hydrogen_25pct_grid": {
+    "biomass_power_plant": {
+      "capacity_limit": {
+        "file": "capacity_limit_universal_access_2040_rising_use_hydrogen_25pct_grid"
+      }
+    },
+    "power_line": {
+      "capacity_limit": {
+        "file": "capacity_limit_universal_access_2040_rising_use_hydrogen_25pct_grid"
+      }
+    },
+    "electricity": {
+      "demand_yearly_variation": {
+        "file": "demand_yearly_variation_universal_access_2040_rising_use_hydrogen_25pct_grid"
+      }
+    },
+    "hydrogen": {
+      "demand_yearly_variation": {
+        "file": "demand_yearly_variation_universal_access_2040_rising_use_hydrogen_25pct_grid"
+      }
+    },
+    "base_scenario": "universal_access_2040_rising_use_hydrogen_25pct_grid",
+    "sub_folder": "",
+    "param_map": {}
+  },
+  "universal_access_2040_rising_use_hydrogen_25pct_island": {
+    "biomass_power_plant": {
+      "capacity_limit": {
+        "file": "capacity_limit_universal_access_2040_rising_use_hydrogen_25pct_island"
+      }
+    },
+    "electricity": {
+      "demand_yearly_variation": {
+        "file": "demand_yearly_variation_universal_access_2040_rising_use_hydrogen_25pct_island"
+      }
+    },
+    "hydrogen": {
+      "demand_yearly_variation": {
+        "file": "demand_yearly_variation_universal_access_2040_rising_use_hydrogen_25pct_island"
+      }
+    },
+    "base_scenario": "universal_access_2040_rising_use_hydrogen_25pct_island",
+    "sub_folder": "",
+    "param_map": {}
+  },
+  "universal_access_2040_rising_use_hydrogen_export_3eur": {
+    "biomass_power_plant": {
+      "capacity_limit": {
+        "file": "capacity_limit_universal_access_2040_rising_use_hydrogen_export_3eur"
+      }
+    },
+    "electricity": {
+      "demand_yearly_variation": {
+        "file": "demand_yearly_variation_universal_access_2040_rising_use_hydrogen_export_3eur"
+      }
+    },
+    "hydrogen": {
+      "demand_yearly_variation": {
+        "file": "demand_yearly_variation_universal_access_2040_rising_use_hydrogen_export_3eur"
+      },
+      "availability_export_yearly_variation": {
+        "file": "availability_export_yearly_variation_universal_access_2040_rising_use_hydrogen_export_3eur"
+      },
+      "price_export": {
+        "file": "price_export_universal_access_2040_rising_use_hydrogen_export_3eur"
+      }
+    },
+    "base_scenario": "universal_access_2040_rising_use_hydrogen_export_3eur",
+    "sub_folder": "",
+    "param_map": {}
+  },
+  "universal_access_2040_rising_use_hydrogen_export_4eur": {
+    "biomass_power_plant": {
+      "capacity_limit": {
+        "file": "capacity_limit_universal_access_2040_rising_use_hydrogen_export_4eur"
+      }
+    },
+    "electricity": {
+      "demand_yearly_variation": {
+        "file": "demand_yearly_variation_universal_access_2040_rising_use_hydrogen_export_4eur"
+      }
+    },
+    "hydrogen": {
+      "demand_yearly_variation": {
+        "file": "demand_yearly_variation_universal_access_2040_rising_use_hydrogen_export_4eur"
+      },
+      "availability_export_yearly_variation": {
+        "file": "availability_export_yearly_variation_universal_access_2040_rising_use_hydrogen_export_4eur"
+      },
+      "price_export": {
+        "file": "price_export_universal_access_2040_rising_use_hydrogen_export_4eur"
+      }
+    },
+    "base_scenario": "universal_access_2040_rising_use_hydrogen_export_4eur",
+    "sub_folder": "",
+    "param_map": {}
+  },
+  "universal_access_2040_rising_use_hydrogen_export_5eur": {
+    "biomass_power_plant": {
+      "capacity_limit": {
+        "file": "capacity_limit_universal_access_2040_rising_use_hydrogen_export_5eur"
+      }
+    },
+    "electricity": {
+      "demand_yearly_variation": {
+        "file": "demand_yearly_variation_universal_access_2040_rising_use_hydrogen_export_5eur"
+      }
+    },
+    "hydrogen": {
+      "demand_yearly_variation": {
+        "file": "demand_yearly_variation_universal_access_2040_rising_use_hydrogen_export_5eur"
+      },
+      "availability_export_yearly_variation": {
+        "file": "availability_export_yearly_variation_universal_access_2040_rising_use_hydrogen_export_5eur"
+      },
+      "price_export": {
+        "file": "price_export_universal_access_2040_rising_use_hydrogen_export_5eur"
+      }
+    },
+    "base_scenario": "universal_access_2040_rising_use_hydrogen_export_5eur",
+    "sub_folder": "",
+    "param_map": {}
+  },
+  "universal_access_2040_rising_use_hydrogen_export_6eur": {
+    "biomass_power_plant": {
+      "capacity_limit": {
+        "file": "capacity_limit_universal_access_2040_rising_use_hydrogen_export_6eur"
+      }
+    },
+    "electricity": {
+      "demand_yearly_variation": {
+        "file": "demand_yearly_variation_universal_access_2040_rising_use_hydrogen_export_6eur"
+      }
+    },
+    "hydrogen": {
+      "demand_yearly_variation": {
+        "file": "demand_yearly_variation_universal_access_2040_rising_use_hydrogen_export_6eur"
+      },
+      "availability_export_yearly_variation": {
+        "file": "availability_export_yearly_variation_universal_access_2040_rising_use_hydrogen_export_6eur"
+      },
+      "price_export": {
+        "file": "price_export_universal_access_2040_rising_use_hydrogen_export_6eur"
+      }
+    },
+    "base_scenario": "universal_access_2040_rising_use_hydrogen_export_6eur",
+    "sub_folder": "",
+    "param_map": {}
+  },
+  "universal_access_2040_rising_use_no_hydrogen": {
+    "electricity": {
+      "demand_yearly_variation": {
+        "file": "demand_yearly_variation_universal_access_2040_rising_use_no_hydrogen"
+      }
+    },
+    "hydrogen": {
+      "demand_yearly_variation": {
+        "file": "demand_yearly_variation_universal_access_2040_rising_use_no_hydrogen"
+      }
+    },
+    "base_scenario": "universal_access_2040_rising_use_no_hydrogen",
+    "sub_folder": "",
+    "param_map": {}
+  }
+}
