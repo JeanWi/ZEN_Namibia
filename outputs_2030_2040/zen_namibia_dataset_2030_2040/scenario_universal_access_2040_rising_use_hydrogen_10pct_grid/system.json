@@ -1,0 +1,98 @@
+{
+  "set_carriers": [],
+  "set_capacity_types": [
+    "power",
+    "energy"
+  ],
+  "set_technologies": [
+    "anixas_i",
+    "baynes_hydro_turbine",
+    "biomass_power_plant",
+    "coal_steam_turbine",
+    "electrolyser",
+    "engine_power_plant",
+    "hydro_turbine",
+    "onshore_wind_turbine",
+    "photovoltaics",
+    "hydrogen_link",
+    "power_line",
+    "battery",
+    "hydrogen_storage"
+  ],
+  "set_conversion_technologies": [
+    "anixas_i",
+    "baynes_hydro_turbine",
+    "biomass_power_plant",
+    "coal_steam_turbine",
+    "electrolyser",
+    "engine_power_plant",
+    "hydro_turbine",
+    "onshore_wind_turbine",
+    "photovoltaics"
+  ],
+  "set_storage_technologies": [
+    "battery",
+    "hydrogen_storage"
+  ],
+  "set_retrofitting_technologies": [],
+  "storage_periodicity": true,
+  "multiyear_periodicity": false,
+  "set_transport_technologies": [
+    "hydrogen_link",
+    "power_line"
+  ],
+  "set_transport_technologies_loss_exponential": [],
+  "double_capex_transport": false,
+  "set_nodes": [
+    "NAM_CENTRAL",
+    "NAM_COAST",
+    "NAM_HYPHEN",
+    "NAM_NORTH",
+    "NAM_SOUTH",
+    "NAM_WALVIS"
+  ],
+  "coords": {
+    "NAM_NORTH": {
+      "lon": 15.696,
+      "lat": -17.7883
+    },
+    "NAM_CENTRAL": {
+      "lon": 17.0658,
+      "lat": -22.5609
+    },
+    "NAM_COAST": {
+      "lon": 14.5053,
+      "lat": -22.9576
+    },
+    "NAM_SOUTH": {
+      "lon": 18.1338,
+      "lat": -26.5733
+    },
+    "NAM_HYPHEN": {
+      "lon": 15.1594,
+      "lat": -26.6481
+    },
+    "NAM_WALVIS": {
+      "lon": 14.5053,
+      "lat": -22.9576
+    }
+  },
+  "exclude_parameters_from_TSA": true,
+  "conduct_scenario_analysis": true,
+  "run_default_scenario": false,
+  "clean_sub_scenarios": false,
+  "total_hours_per_year": 8760,
+  "knowledge_depreciation_rate": 0.1,
+  "reference_year": 2030,
+  "unaggregated_time_steps_per_year": 8760,
+  "aggregated_time_steps_per_year": 1000,
+  "conduct_time_series_aggregation": true,
+  "optimized_years": 2,
+  "interval_between_years": 10,
+  "use_rolling_horizon": false,
+  "years_in_rolling_horizon": 1,
+  "years_in_decision_horizon": 1,
+  "use_capacities_existing": true,
+  "allow_investment": true,
+  "storage_charge_discharge_binary": false
+}
